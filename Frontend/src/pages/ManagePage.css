@@ -185,3 +185,29 @@
   .inventory-pagination { align-items: flex-start; flex-direction: column; }
   .manage-secondary-content { padding: 0 10px 12px; }
 }
+
+/* Align the inventory-control workspace with the shared staff screens. */
+.manager-hero { padding: 26px 30px; border-color: #315b48; border-radius: 12px; background: #315b48; box-shadow: 0 3px 14px #25321e12; }
+.manager-hero .eyebrow { color: #d6e1d2; }
+.manager-hero h1 { font-family: var(--font-heading); font-size: clamp(32px, 3.4vw, 42px); }
+.manager-live { border-color: #66806d; border-radius: 999px; }
+.inventory-metrics article { border-color: #e3e8e0; border-radius: 10px; box-shadow: 0 2px 8px #20291a06; }
+.inventory-metrics article > strong { color: #263126; font: 30px var(--font-heading); }
+.inventory-metrics .inventory-metric-warn { background: #fff9ed; border-color: #f0e2c4; }
+.inventory-metrics .inventory-metric-critical { background: #fff3f0; border-color: #efd9d4; }
+.inventory-low-panel, .inventory-main-panel, .manage-secondary-tools, .orders-workspace { border-color: #e3e8e0; border-radius: 10px; box-shadow: 0 3px 14px #25321e08; }
+.inventory-section-head .eyebrow { color: #72806d; }
+.inventory-section-head h2 { color: #293128; font-size: 20px; }
+.inventory-table thead { background: #f4f7f2; }
+.inventory-table th { color: #74816e; }
+.inventory-table tbody tr:hover { background: #f8faf6; }
+.inventory-search, .inventory-toolbar select { border-color: #dce2d8; border-radius: 6px; }
+.inventory-search button { border-radius: 5px; background: #315b48; }
+.inventory-icon-button { border-color: #dce3d8; border-radius: 6px; color: #52614f; }
+.inventory-icon-button:hover:not(:disabled) { border-color: #9cac94; background: #f4f7f2; color: #315b48; }
+.manage-secondary-tools > summary strong { color: #30382e; font-family: var(--font-heading); }
+.manage-secondary-content > section { border-radius: 8px; }
+@media (max-width: 620px) {
+  .manager-hero { padding: 22px; }
+  .inventory-low-panel, .inventory-main-panel { padding: 16px; }
+}
