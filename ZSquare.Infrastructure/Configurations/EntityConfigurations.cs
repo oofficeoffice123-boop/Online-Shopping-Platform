@@ -63,6 +63,25 @@ public sealed class OrderStatusHistoryConfiguration : IEntityTypeConfiguration<O
     }
 }
 
+public sealed class OrderCancellationRequestConfiguration : IEntityTypeConfiguration<OrderCancellationRequest>
+{
+    public void Configure(EntityTypeBuilder<OrderCancellationRequest> b)
+    {
+        b.HasKey(x => x.OrderCancellationRequestId);
+        b.Property(x => x.CustomerReason).HasMaxLength(500);
+        b.Property(x => x.Status).HasMaxLength(20).IsRequired();
+        b.Property(x => x.ManagerResponse).HasMaxLength(500);
+        b.Property(x => x.RowVersion).IsRowVersion();
+        b.HasIndex(x => x.OrderId)
+            .IsUnique()
+            .HasFilter("[Status] = N'Pending'");
+        b.HasIndex(x => new { x.CustomerId, x.RequestedAt });
+        b.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne(x => x.ReviewedBy).WithMany().HasForeignKey(x => x.ReviewedByUserId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
 {
     public void Configure(EntityTypeBuilder<RefreshToken> b)

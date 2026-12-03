@@ -286,6 +286,24 @@ public sealed class OrderStatusHistory
     public User ChangedBy { get; set; } = null!;
 }
 
+public sealed class OrderCancellationRequest
+{
+    public int OrderCancellationRequestId { get; set; }
+    public int OrderId { get; set; }
+    public int CustomerId { get; set; }
+    public DateTime RequestedAt { get; set; }
+    public string? CustomerReason { get; set; }
+    public string Status { get; set; } = null!;
+    public int? ReviewedByUserId { get; set; }
+    public DateTime? ReviewedAt { get; set; }
+    public string? ManagerResponse { get; set; }
+    public byte[] RowVersion { get; set; } = [];
+
+    public Order Order { get; set; } = null!;
+    public User Customer { get; set; } = null!;
+    public User? ReviewedBy { get; set; }
+}
+
 public sealed class OrderItem
 {
     public int OrderItemId { get; set; }

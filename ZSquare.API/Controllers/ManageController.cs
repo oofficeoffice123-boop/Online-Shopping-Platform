@@ -1,3 +1,4 @@
+using System.Data;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -5,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using ZSquare.API.Security;
 using ZSquare.Domain;
 using ZSquare.Infrastructure;
-using ZSquare.Infrastructure.Commerce;
 using ZSquare.Application.Search;
 using System.Text.Json;
 
@@ -182,13 +182,12 @@ public sealed class ManageController(AppDbContext db, IWebHostEnvironment env, I
     public async Task<IActionResult> ChangeStatus(int id, StatusRequest r, [FromServices] IValidator<StatusRequest> validator,CancellationToken ct)
     {
         var errors=await Validate(validator,r,ct);if(errors!=null)return errors;
-        await using var tx=await db.Database.BeginTransactionAsync(ct);
-        var o=await db.Orders.Include(x=>x.Status).Include(x=>x.Items).ThenInclude(x=>x.Variant).Include(x=>x.Payments).SingleOrDefaultAsync(x=>x.OrderId==id,ct);if(o==null)return NotFound();
-        var allowed=o.Status.Name switch{"Pending"=>new[]{"Paid","Cancelled"},"Paid"=>new[]{"Shipped","Cancelled"},"Shipped"=>new[]{"Delivered"},_=>Array.Empty<string>()};
+        await using var tx=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable,ct);
+        var o=await db.Orders.Include(x=>x.Status).Include(x=>x.Payments).SingleOrDefaultAsync(x=>x.OrderId==id,ct);if(o==null)return NotFound();
+        var allowed=o.Status.Name switch{"Pending"=>new[]{"Paid"},"Paid"=>new[]{"Shipped"},"Shipped"=>new[]{"Delivered"},_=>Array.Empty<string>()};
         if(!allowed.Contains(r.Status,StringComparer.OrdinalIgnoreCase))return Conflict(new ProblemDetails{Status=409,Title="Invalid order status transition.",Detail=$"Allowed next statuses: {(allowed.Length==0?"none":string.Join(", ",allowed))}."});
         var target=await db.OrderStatuses.SingleOrDefaultAsync(x=>x.Name==r.Status,ct);if(target==null)return ValidationProblem(new Dictionary<string,string[]>{{"status",["Unknown status."]}});
         var from=o.Status.Name;o.Status=target;o.StatusId=target.StatusId;
-        if(target.Name=="Cancelled")CustomerCommerceService.ApplyCancellation(o,target);
         if(target.Name=="Delivered")foreach(var p in o.Payments.Where(p=>p.Method=="CashOnDelivery")){p.Status="Succeeded";p.PaidAt=PakistanClock.Now;p.UpdatedAt=PakistanClock.Now;p.UpdatedBy=User.GetUserId();}
         db.OrderStatusHistory.Add(new OrderStatusHistory{OrderId=id,FromStatus=from,ToStatus=target.Name,ChangedByUserId=User.GetUserId(),ChangedAt=PakistanClock.Now});
         try{await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);}catch(DbUpdateConcurrencyException){return ConflictProblem("Order or inventory changed concurrently. Refresh and retry.");}
@@ -344,7 +343,7 @@ public sealed class ManageController(AppDbContext db, IWebHostEnvironment env, I
     private void Log(string action,int id)=>log.LogInformation("Management action {Action} by user {UserId} on {EntityId}",action,User.GetUserId(),id);
     private static object ProductDto(Product p)=>new{p.ProductId,p.ProductCode,p.Name,p.Description,p.CategoryId,p.BasePrice,p.IsActive};
     private static object VariantDto(ProductVariant v)=>new{v.VariantId,v.ProductId,v.SizeId,v.ColorId,v.SKU,v.PriceOverride,v.StockQty,v.RowVersion};
-    private static string[] Allowed(string status)=>status switch{"Pending"=>["Paid","Cancelled"],"Paid"=>["Shipped","Cancelled"],"Shipped"=>["Delivered"],_=>[]};
+    private static string[] Allowed(string status)=>status switch{"Pending"=>["Paid"],"Paid"=>["Shipped"],"Shipped"=>["Delivered"],_=>[]};
     private bool TrySetVersion(ProductVariant variant,string token){try{var original=Convert.FromBase64String(token);if(original.Length!=8)return false;db.Entry(variant).Property(x=>x.RowVersion).OriginalValue=original;return true;}catch{return false;}}
     private static async Task<BadRequestObjectResult?> Validate<T>(IValidator<T> v,T request,CancellationToken ct){var result=await v.ValidateAsync(request,ct);return result.IsValid?null:new BadRequestObjectResult(new ValidationProblemDetails(result.Errors.GroupBy(e=>e.PropertyName).ToDictionary(g=>g.Key,g=>g.Select(e=>e.ErrorMessage).ToArray())));}
     private ConflictObjectResult ConflictProblem(string detail)=>Conflict(new ProblemDetails{Status=409,Title="Conflict",Detail=detail});

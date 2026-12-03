@@ -1,0 +1,23 @@
+.complete-look { margin: 70px 0 0; padding-top: 32px; border-top: 1px solid #e7e2dc; }
+.complete-look-heading { margin-bottom: 20px; }
+.complete-look-heading .eyebrow { margin: 0 0 8px; }
+.complete-look-heading h2 { margin: 0; color: #302a25; font: 30px Georgia, serif; }
+.complete-look-heading > p:last-child { margin: 8px 0 0; color: #766c63; font-size: 12px; }
+.complete-look-message,.complete-look-error { padding: 18px; background: #f5f1ec; color: #766c63; font-size: 12px; }
+.complete-look-error { background: #fbefed; color: #8b342a; }
+.complete-look-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 14px; }
+.complete-look-card { min-width: 0; background: #fff; }
+.complete-look-image { display: grid; aspect-ratio: 3 / 4; place-items: center; overflow: hidden; background: #eee9e2; color: #ad9276; text-decoration: none; font: 42px Georgia, serif; }
+.complete-look-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+.complete-look-image:hover img { transform: scale(1.025); }
+.complete-look-copy { display: grid; gap: 7px; padding: 12px 1px 0; }
+.complete-look-copy > p { margin: 0; color: #8a7867; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+.complete-look-copy h3 { margin: 0; font: 16px/1.3 Georgia, serif; }
+.complete-look-copy h3 a { color: #332e29; text-decoration: none; }
+.complete-look-copy > strong { color: #6b5544; font-size: 12px; }
+.complete-look-stock,.complete-look-unavailable { color: #60745f; font-size: 10px; }
+.complete-look-unavailable { color: #9a6045; }
+.complete-look-copy small { color: #766c63; font-size: 10px; line-height: 1.4; }
+.complete-look-view { display: flex; justify-content: space-between; margin-top: 5px; padding-top: 8px; border-top: 1px solid #eee9e2; color: #76543e; font-size: 10px; text-decoration: none; }
+@media (max-width: 900px) { .complete-look-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 650px) { .complete-look { margin-top: 48px; }.complete-look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 11px; }.complete-look-heading h2 { font-size: 26px; } }

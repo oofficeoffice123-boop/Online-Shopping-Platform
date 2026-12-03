@@ -245,8 +245,8 @@ type OrderDetail = {
 type OrderDashboard = { ordersToday: number; ordersByStatus: { status: string; count: number }[] }
 
 const nextOrderStatuses: Record<string, string[]> = {
-  Pending: ['Paid', 'Cancelled'],
-  Paid: ['Shipped', 'Cancelled'],
+  Pending: ['Paid'],
+  Paid: ['Shipped'],
   Shipped: ['Delivered'],
 }
 const orderStatusFilters = ['All statuses', 'Pending', 'Paid', 'Shipped', 'Delivered', 'Cancelled']

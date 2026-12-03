@@ -89,6 +89,20 @@ public sealed record PagedProductListDto(
     int TotalCount,
     int TotalPages);
 
+public sealed record ProductRecommendationRequest(
+    IReadOnlyList<int> ProductIds,
+    IReadOnlyList<int>? ExcludedProductIds = null,
+    int Limit = 6);
+
+public sealed record ProductRecommendationDto(
+    int ProductId,
+    string Name,
+    string CategoryName,
+    decimal Price,
+    string? ImageUrl,
+    IReadOnlyList<string> AvailableColors,
+    bool InStock);
+
 public sealed record SmartSearchResponseDto(
     PagedProductListDto Products,
     ProductFilterDto InterpretedFilters,
@@ -112,6 +126,13 @@ public interface IProductFilterInterpreter
 public interface IProductSearchService
 {
     Task<PagedProductListDto> SearchAsync(ProductFilterDto filters, CancellationToken cancellationToken = default);
+}
+
+public interface IProductRecommendationService
+{
+    Task<IReadOnlyList<ProductRecommendationDto>> RecommendAsync(
+        ProductRecommendationRequest request,
+        CancellationToken cancellationToken = default);
 }
 
 public interface IProductBrowsingService

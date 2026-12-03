@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { assetUrl } from './productApi'
 import { getCart, money, notifyCartUpdated, removeCartItem, setCartQuantity, type Cart } from './shoppingApi'
+import CompleteTheLook from '../components/CompleteTheLook'
 
 export default function CartPage() {
   const [cart, setCart] = useState<Cart | null>(null)
@@ -66,5 +67,9 @@ export default function CartPage() {
         <Link className="browse-cta" to="/checkout">Continue to checkout <span>→</span></Link>
       </aside>
     </div>}
+    {cart.items.length > 0 && <CompleteTheLook
+      productIds={cart.items.map(item => item.productId)}
+      excludedProductIds={cart.items.map(item => item.productId)}
+    />}
   </main>
 }

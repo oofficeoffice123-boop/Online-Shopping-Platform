@@ -41,6 +41,27 @@ export type OrderSummary = {
 
 export type OrderPage = { items: OrderSummary[]; page: number; pageSize: number; totalCount: number; totalPages: number }
 
+export type CancellationRequest = {
+  requestId: number
+  orderId: number
+  status: 'Pending' | 'Approved' | 'Rejected' | string
+  requestedAt: string
+  customerReason: string | null
+  reviewedAt: string | null
+  managerResponse: string | null
+}
+
+export type OrderSupportSnapshot = {
+  orderId: number
+  orderStatus: string
+  orderDate: string
+  totalAmount: number
+  canRequestCancellation: boolean
+  latestCancellationRequest: CancellationRequest | null
+}
+
+export type OrderSupportReply = { reply: string; order: OrderSupportSnapshot }
+
 export type OrderDetails = Pick<OrderSummary, 'orderId' | 'status' | 'orderDate' | 'totalAmount'> & {
   deliveredAt: string | null
   shipName: string
@@ -69,6 +90,15 @@ export async function checkout(addressId: number, paymentMethod: 'CashOnDelivery
 }
 export async function getOrders(page = 1) { return (await api.get<OrderPage>(`/api/orders?page=${page}&pageSize=12`)).data }
 export async function getOrder(id: string) { return (await api.get<OrderDetails>(`/api/orders/${id}`)).data }
-export async function cancelOrder(id: number) { return (await api.post<OrderSummary>(`/api/orders/${id}/cancel`)).data }
+export async function getOrderSupport(id: number) { return (await api.get<OrderSupportSnapshot>(`/api/orders/${id}/support`)).data }
+export async function askOrderSupport(id: number, question: string) {
+  return (await api.post<OrderSupportReply>(`/api/orders/${id}/support`, { question })).data
+}
+export async function requestOrderCancellation(id: number, reason: string) {
+  return (await api.post<CancellationRequest>(`/api/orders/${id}/cancellation-requests`, { reason })).data
+}
+export async function getCustomerCancellationRequests() {
+  return (await api.get<CancellationRequest[]>('/api/orders/cancellation-requests')).data
+}
 
 export function notifyCartUpdated() { window.dispatchEvent(new Event('z-square-cart-updated')) }

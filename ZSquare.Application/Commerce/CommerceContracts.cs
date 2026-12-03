@@ -159,5 +159,4 @@ public interface ICustomerCommerceService
     Task<CommerceResult<CheckoutResult>> CheckoutAsync(int userId, CheckoutRequest request, string? idempotencyKey, CancellationToken cancellationToken = default);
     Task<OrderPageDto> GetOrdersAsync(int userId, int page, int pageSize, CancellationToken cancellationToken = default);
     Task<OrderDetailsDto?> GetOrderAsync(int userId, int orderId, CancellationToken cancellationToken = default);
-    Task<CommerceResult<OrderSummaryDto>> CancelOrderAsync(int userId, int orderId, CancellationToken cancellationToken = default);
 }

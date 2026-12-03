@@ -1,0 +1,4 @@
+.order-cancellation-update { display: block; margin-top: 8px; color: #94702e; font-size: 10px; line-height: 1.4; }
+.order-cancellation-update.update-approved { color: #58734f; }
+.order-cancellation-update.update-rejected { color: #965248; }
+.order-update-error { margin: 0 0 16px; padding: 11px 13px; background: #fbefed; color: #8b342a; font-size: 12px; }

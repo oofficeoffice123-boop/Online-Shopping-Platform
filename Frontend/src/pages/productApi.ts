@@ -19,6 +19,16 @@ export type ProductCard = {
   reviewCount: number
 }
 
+export type ProductRecommendation = {
+  productId: number
+  name: string
+  categoryName: string
+  price: number
+  imageUrl: string | null
+  availableColors: string[]
+  inStock: boolean
+}
+
 export type ProductPage = {
   items: ProductCard[]
   page: number
@@ -77,6 +87,14 @@ export async function getProducts(params: URLSearchParams, signal?: AbortSignal)
 
 export async function getProduct(id: string, signal?: AbortSignal) {
   return (await api.get<ProductDetails>(`/api/products/${id}`, { signal })).data
+}
+
+export async function getRecommendations(productIds: number[], excludedProductIds: number[], limit = 6, signal?: AbortSignal) {
+  return (await api.post<ProductRecommendation[]>('/api/products/recommendations', {
+    productIds,
+    excludedProductIds,
+    limit
+  }, { signal })).data
 }
 
 export async function getReviews(productId: number, page = 1) {

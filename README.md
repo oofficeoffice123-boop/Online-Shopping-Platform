@@ -7,9 +7,10 @@ API projects, with SQL Server persistence through Entity Framework Core.
 ## Features
 
 - Product browsing, search, filtering, and product reviews.
+- Live-catalog "Complete the look" recommendations on product and cart pages.
 - Cohere-powered RAG shopping assistant grounded in the live product catalog.
 - Customer registration and login, cart, saved addresses, checkout, order
-  history, and order cancellation.
+  history, and manager-reviewed cancellation requests with customer-visible updates.
 - Staff tools for products, variants, stock, images, orders, discounts,
   restocking, and sales reporting.
 - Admin tools for user management, audit history, and review moderation.
@@ -111,6 +112,41 @@ user-secrets. Their email addresses are `admin@zsquare.local`,
   always creates a Customer account.
 - Login and registration requests are rate limited. CORS allows the origins
   configured in `Cors:AllowedOrigins`.
+
+## Recommendations and order support
+
+The public `POST /api/products/recommendations` endpoint ranks active,
+in-stock catalog products using category complements, color, style text, and
+price. Its request accepts `productIds`, optional `excludedProductIds`, and a
+`limit` from 1 to 12. The product detail and shopping bag pages render optional
+image, price, color, stock, and product-link cards; recommendations never add
+items to the bag automatically.
+
+Signed-in customers can ask about one of their own orders with
+`GET /api/orders/{id}/support` and `POST /api/orders/{id}/support` using
+`{ "question": "Where is my order?" }`. Answers are based on that order's
+current backend status; order data is not sent to the AI assistant.
+`POST /api/orders/{id}/cancellation-requests` accepts an optional reason and
+creates a manager-review request. The legacy `POST /api/orders/{id}/cancel`
+route remains as an alias for request submission and no longer cancels
+immediately. Customers can review request state and manager responses in their
+order history and order detail page; pending requests are polled while those
+pages are open.
+
+Staff can review requests at `GET /api/manage/cancellation-requests` and decide
+with `POST /api/manage/cancellation-requests/{id}/approve` or `/reject`, sending
+`{ "confirm": true, "managerResponse": "..." }` for approval (rejection uses
+`confirm: false`). Approval requires explicit confirmation and rechecks that
+the order is still `Pending` before applying the existing cancellation effects.
+The generic manager order-status endpoint cannot cancel an order. Request
+decisions are persisted in the additive `OrderCancellationRequests` migration;
+apply it with the database migration command in “Run locally”.
+
+Run the backend tests with:
+
+```powershell
+dotnet test ZSquare.slnx
+```
 
 ## Khaadi product import
 

@@ -1,9 +1,9 @@
-import axios from 'axios'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { assetUrl } from './productApi'
 import OrderReviewForm from './OrderReviewForm'
-import { cancelOrder, getOrder, money, type OrderDetails } from './shoppingApi'
+import OrderSupportPanel from '../components/OrderSupportPanel'
+import { getOrder, money, type OrderDetails } from './shoppingApi'
 
 function formatPakistanDate(value: string) {
   const withZone = /(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : `${value}+05:00`
@@ -14,12 +14,11 @@ export default function OrderDetailsPage() {
   const { id = '' } = useParams()
   const [order, setOrder] = useState<OrderDetails | null>(null)
   const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  async function load() {
-    setOrder(await getOrder(id))
-  }
+  const updateOrderStatus = useCallback((status: string) => {
+    setOrder(current => current ? { ...current, status } : current)
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -31,20 +30,6 @@ export default function OrderDetailsPage() {
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [id])
-
-  async function cancel() {
-    if (!order) return
-    setBusy(true)
-    setError('')
-    try {
-      await cancelOrder(order.orderId)
-      await load()
-    } catch (problem) {
-      setError(axios.isAxiosError(problem) ? problem.response?.data?.title ?? 'The order could not be cancelled.' : 'The order could not be cancelled.')
-    } finally {
-      setBusy(false)
-    }
-  }
 
   if (loading) return <main className="commerce-page"><p>Loading order…</p></main>
   if (!order) return <main className="commerce-page"><section className="commerce-empty"><h1>Order not found</h1><Link to="/orders">Back to my orders</Link></section></main>
@@ -67,10 +52,10 @@ export default function OrderDetailsPage() {
         <section><h2>Shipping address</h2><p>{order.shipName}<br />{order.shipLine1}{order.shipLine2 && <><br />{order.shipLine2}</>}<br />{order.shipCity}, {order.shipPostalCode}<br />{order.shipCountry}</p></section>
         <section><h2>Placed</h2><p>{formatPakistanDate(order.orderDate)}</p></section>
         {order.status === 'Delivered' && <section><h2>Delivered</h2><p>{order.deliveredAt ? formatPakistanDate(order.deliveredAt) : 'Delivery time unavailable'}</p></section>}
-        {order.status === 'Pending' && <button type="button" className="danger-button" disabled={busy} onClick={() => void cancel()}>{busy ? 'Cancelling…' : 'Cancel order'}</button>}
         <Link to="/orders" className="checkout-back-link">Back to my orders</Link>
       </aside>
     </div>
+    <OrderSupportPanel orderId={order.orderId} onOrderStatusChange={updateOrderStatus} />
     {order.status === 'Delivered' && <section className="order-review-section" aria-label="Review purchased items">
       <p className="eyebrow">YOUR FEEDBACK</p><h2>How was your order?</h2>
       {reviewProducts.map(item => <OrderReviewForm key={item.productId} productId={item.productId} productName={item.productName} />)}

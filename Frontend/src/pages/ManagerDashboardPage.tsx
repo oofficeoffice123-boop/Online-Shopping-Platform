@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../auth/apiClient'
 import { Feedback } from '../components/ui/Feedback'
+import ManageCancellationRequests from '../components/ManageCancellationRequests'
 import './ManagePage.css'
 import './ManagerWorkspace.css'
 
@@ -77,6 +78,8 @@ export default function ManagerDashboardPage() {
           </>}
         </div>
       </section>
+
+      <ManageCancellationRequests />
 
       <div className="dashboard-lower-grid">
         <section className="dashboard-panel attention-panel"><div className="panel-heading"><div><p className="panel-kicker">STOCK CHECK</p><h2>Attention needed</h2><p className="panel-subtitle">{dashboard?.lowStockVariants.length ?? 0} variants at 5 units or fewer</p></div><span className="panel-count">{dashboard?.lowStockVariants.length ?? 0}</span></div>

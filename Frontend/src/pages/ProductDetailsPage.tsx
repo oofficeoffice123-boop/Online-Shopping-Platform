@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { assetUrl, colorValue, formatPrice, getProduct, type ProductDetails } from './productApi'
 import { useAuth } from '../auth/AuthContext'
 import { addCartItem, notifyCartUpdated } from './shoppingApi'
+import CompleteTheLook from '../components/CompleteTheLook'
 
 export default function ProductDetailsPage() {
   const { id = '' } = useParams()
@@ -106,5 +107,6 @@ export default function ProductDetailsPage() {
         </button>
       </section>
     </div>
+    <CompleteTheLook productIds={[product.id]} excludedProductIds={[product.id]} />
   </main>
 }

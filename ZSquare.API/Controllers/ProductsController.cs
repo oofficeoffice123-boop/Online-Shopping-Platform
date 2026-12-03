@@ -8,7 +8,8 @@ namespace ZSquare.API.Controllers;
 [AllowAnonymous]
 public sealed class ProductsController(
     IProductSearchService search,
-    IProductBrowsingService browsing) : ControllerBase
+    IProductBrowsingService browsing,
+    IProductRecommendationService recommendations) : ControllerBase
 {
     private static readonly HashSet<string> AllowedSorts = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -68,6 +69,30 @@ public sealed class ProductsController(
     [HttpGet("filters")]
     public async Task<ActionResult<ProductFilterOptionsDto>> Filters(CancellationToken cancellationToken) =>
         Ok(await browsing.GetFilterOptionsAsync(cancellationToken));
+
+    [HttpPost("recommendations")]
+    public async Task<IActionResult> Recommendations(
+        ProductRecommendationRequest request,
+        CancellationToken cancellationToken)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (request.ProductIds is null || request.ProductIds.Count is < 1 or > 500 ||
+            request.ProductIds.Any(productId => productId <= 0))
+            errors[nameof(request.ProductIds)] = ["Provide 1 to 500 positive product IDs."];
+        if (request.ExcludedProductIds?.Count > 500 ||
+            request.ExcludedProductIds?.Any(productId => productId <= 0) == true)
+            errors[nameof(request.ExcludedProductIds)] = ["Provide no more than 500 positive excluded product IDs."];
+        if (request.Limit is < 1 or > 12)
+            errors[nameof(request.Limit)] = ["Limit must be between 1 and 12."];
+        if (errors.Count > 0)
+            return BadRequest(new ValidationProblemDetails(errors)
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "One or more recommendation inputs are invalid."
+            });
+
+        return Ok(await recommendations.RecommendAsync(request, cancellationToken));
+    }
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Detail(int id, CancellationToken cancellationToken)

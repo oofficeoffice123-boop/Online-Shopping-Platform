@@ -336,49 +336,7 @@ public sealed class CustomerCommerceService(AppDbContext db) : ICustomerCommerce
             order.ShipName, order.ShipLine1, order.ShipLine2, order.ShipCity, order.ShipPostalCode, order.ShipCountry, items);
     }
 
-    public async Task<CommerceResult<OrderSummaryDto>> CancelOrderAsync(int userId, int orderId, CancellationToken cancellationToken = default)
-    {
-        await using var transaction = await BeginTransactionIfRelationalAsync(cancellationToken);
-        try
-        {
-            var order = await db.Orders.Where(item => item.OrderId == orderId && item.UserId == userId)
-                .Include(item => item.Status)
-                .Include(item => item.Items).ThenInclude(item => item.Variant)
-                .Include(item => item.Payments)
-                .SingleOrDefaultAsync(cancellationToken);
-            if (order is null)
-                return await FailAndRollbackAsync<OrderSummaryDto>(transaction, 404, "Order not found.", cancellationToken);
-            if (order.Status.Name != "Pending")
-                return await FailAndRollbackAsync<OrderSummaryDto>(transaction, 409,
-                    "Only pending orders can be cancelled.", cancellationToken,
-                    new Dictionary<string, string[]> { ["status"] = [$"This order is {order.Status.Name}."] });
-
-            var cancelled = await db.OrderStatuses.SingleAsync(status => status.Name == "Cancelled", cancellationToken);
-            db.OrderStatusHistory.Add(new OrderStatusHistory
-            {
-                OrderId = order.OrderId,
-                FromStatus = order.Status.Name,
-                ToStatus = cancelled.Name,
-                ChangedByUserId = userId,
-                ChangedAt = PakistanClock.Now
-            });
-            ApplyCancellation(order, cancelled);
-
-            await db.SaveChangesAsync(cancellationToken);
-            if (transaction is not null)
-                await transaction.CommitAsync(cancellationToken);
-            return CommerceResult<OrderSummaryDto>.Success(await GetOrderSummaryAsync(userId, orderId, cancellationToken));
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (transaction is not null)
-                await transaction.RollbackAsync(cancellationToken);
-            return CommerceResult<OrderSummaryDto>.Failure(409, "Stock changed while cancelling the order.",
-                new Dictionary<string, string[]> { ["stock"] = ["Refresh the order and inventory before retrying."] });
-        }
-    }
-
-    public static void ApplyCancellation(Order order, OrderStatus cancelled)
+    internal static void ApplyCancellation(Order order, OrderStatus cancelled)
     {
         order.Status = cancelled;
         order.StatusId = cancelled.StatusId;

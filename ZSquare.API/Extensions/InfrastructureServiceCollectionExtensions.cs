@@ -38,8 +38,10 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IManagerAssistantService, ManagerAssistantService>();
         services.AddScoped<ISearchCatalogProvider, CachedSearchCatalogProvider>();
         services.AddScoped<IProductSearchService, ProductSearchService>();
+        services.AddScoped<IProductRecommendationService, ProductRecommendationService>();
         services.AddScoped<IProductBrowsingService, ProductSearchService>();
         services.AddScoped<ICustomerCommerceService, CustomerCommerceService>();
+        services.AddScoped<IOrderSupportService, OrderSupportService>();
 
         return services;
     }
