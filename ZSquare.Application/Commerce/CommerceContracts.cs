@@ -8,6 +8,7 @@ public sealed record CartLineDto(
     int VariantId,
     int ProductId,
     string ProductName,
+    string CategoryName,
     string Size,
     string Color,
     string? ImageUrl,

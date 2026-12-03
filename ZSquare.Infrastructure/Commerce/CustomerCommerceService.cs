@@ -17,6 +17,7 @@ public sealed class CustomerCommerceService(AppDbContext db) : ICustomerCommerce
                 item.VariantId,
                 ProductId = item.Variant.ProductId,
                 ProductName = item.Variant.Product.Name,
+                CategoryName = item.Variant.Product.Category.Name,
                 Size = item.Variant.Size.Label,
                 Color = item.Variant.Color.Name,
                 ImageUrl = item.Variant.Product.Images.OrderByDescending(image => image.IsPrimary)
@@ -35,7 +36,7 @@ public sealed class CustomerCommerceService(AppDbContext db) : ICustomerCommerce
             var active = row.IsActive;
             var enoughStock = row.StockQty >= row.Quantity;
             return new CartLineDto(
-                row.CartItemId, row.VariantId, row.ProductId, row.ProductName, row.Size, row.Color, row.ImageUrl,
+                row.CartItemId, row.VariantId, row.ProductId, row.ProductName, row.CategoryName, row.Size, row.Color, row.ImageUrl,
                 unitPrice, row.Quantity, Money(unitPrice * row.Quantity), active && enoughStock,
                 active, enoughStock);
         }).ToArray();

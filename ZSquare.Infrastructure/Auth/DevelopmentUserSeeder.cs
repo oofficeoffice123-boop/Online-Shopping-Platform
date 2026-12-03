@@ -36,19 +36,10 @@ public sealed class DevelopmentUserSeeder(
                 ?? await db.Users.SingleOrDefaultAsync(user => user.Email == legacyEmail, cancellationToken);
             if (existingUser is not null)
             {
-                if (existingUser.Email != email || existingUser.FullName != fullName)
-                {
+                // Existing accounts are admin-managed. Seeding should create demo accounts,
+                // not overwrite edits every time the Development API starts.
+                if (existingUser.Email != email)
                     existingUser.Email = email;
-                    existingUser.FullName = fullName;
-                }
-                if (!roles.TryGetValue(roleName, out var existingRole))
-                    throw new InvalidOperationException($"Role '{roleName}' is missing. Run reference-data seeding first.");
-                existingUser.RoleId = existingRole.RoleId;
-                existingUser.IsActive = true;
-                existingUser.IsDeleted = false;
-                var configuredPassword = configuration[passwordKey];
-                if (!string.IsNullOrWhiteSpace(configuredPassword))
-                    existingUser.PasswordHash = passwordHasher.Hash(existingUser, configuredPassword);
                 continue;
             }
 

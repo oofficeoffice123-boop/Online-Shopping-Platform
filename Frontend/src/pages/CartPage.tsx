@@ -1,21 +1,36 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { assetUrl } from './productApi'
 import { getCart, money, notifyCartUpdated, removeCartItem, setCartQuantity, type Cart } from './shoppingApi'
 import CompleteTheLook from '../components/CompleteTheLook'
+import { trackCartViewed, trackItemRemoved } from '../analytics/analytics'
 
 export default function CartPage() {
   const [cart, setCart] = useState<Cart | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busyItem, setBusyItem] = useState<number | null>(null)
+  const cartViewTracked = useRef(false)
 
   async function refresh() {
     setCart(await getCart())
   }
 
   useEffect(() => {
-    void refresh().catch(() => setError('Your bag could not be loaded. Please try again.')).finally(() => setLoading(false))
+    let active = true
+    void getCart().then(nextCart => {
+      if (!active) return
+      setCart(nextCart)
+      if (!cartViewTracked.current) {
+        cartViewTracked.current = true
+        trackCartViewed(nextCart)
+      }
+    }).catch(() => {
+      if (active) setError('Your bag could not be loaded. Please try again.')
+    }).finally(() => {
+      if (active) setLoading(false)
+    })
+    return () => { active = false }
   }, [])
 
   async function changeQuantity(cartItemId: number, quantity: number) {
@@ -35,7 +50,9 @@ export default function CartPage() {
   async function remove(cartItemId: number) {
     setBusyItem(cartItemId)
     try {
+      const removedItem = cart?.items.find(item => item.cartItemId === cartItemId)
       await removeCartItem(cartItemId)
+      if (removedItem) trackItemRemoved(removedItem)
       await refresh()
       notifyCartUpdated()
     } catch {

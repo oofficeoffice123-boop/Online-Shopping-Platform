@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using ZSquare.Application.Analytics;
 using ZSquare.API.Security;
 using ZSquare.Domain;
 using ZSquare.Infrastructure;
@@ -197,6 +198,98 @@ public sealed class ManageController(AppDbContext db, IWebHostEnvironment env, I
     [HttpGet("dashboard"), Authorize(Policy = "StaffOnly")]
     public async Task<IActionResult> Dashboard(CancellationToken ct)
     {var today=PakistanClock.Now.Date;var byStatus=await db.Orders.AsNoTracking().GroupBy(o=>o.Status.Name).Select(g=>new{status=g.Key,count=g.Count()}).ToListAsync(ct);var recent=await db.Orders.AsNoTracking().OrderByDescending(o=>o.OrderDate).Take(10).Select(o=>new{o.OrderId,o.OrderDate,status=o.Status.Name,o.TotalAmount,customer=o.User.Email}).ToListAsync(ct);var low=await db.ProductVariants.AsNoTracking().Where(v=>v.StockQty<=5).OrderBy(v=>v.StockQty).Take(100).Select(v=>new{v.VariantId,v.SKU,v.StockQty,product=v.Product.Name,size=v.Size.Label,color=v.Color.Name}).ToListAsync(ct);return Ok(new{ordersByStatus=byStatus,ordersToday=await db.Orders.CountAsync(o=>o.OrderDate>=today,ct),lowStockVariants=low,recentOrders=recent});}
+
+    [HttpGet("funnel"), Authorize(Policy = "StaffOnly")]
+    public async Task<IActionResult> Funnel(
+        [FromQuery] DateOnly? startDate,
+        [FromQuery] DateOnly? endDate,
+        [FromQuery] string? deviceType,
+        CancellationToken ct)
+    {
+        var today = DateOnly.FromDateTime(PakistanClock.Now);
+        var start = startDate ?? today.AddDays(-29);
+        var end = endDate ?? today;
+        var selectedDevice = string.IsNullOrWhiteSpace(deviceType) || deviceType == "all" ? null : deviceType;
+        if (start > end || end == DateOnly.MaxValue)
+            return ValidationProblem(new Dictionary<string, string[]> { ["dateRange"] = ["Enter a valid date range with the start on or before the end date."] });
+        if (selectedDevice is not null && selectedDevice is not ("mobile" or "tablet" or "desktop"))
+            return ValidationProblem(new Dictionary<string, string[]> { ["deviceType"] = ["Device type must be all, mobile, tablet, or desktop."] });
+
+        var rangeStart = start.ToDateTime(TimeOnly.MinValue);
+        var rangeEnd = end.AddDays(1).ToDateTime(TimeOnly.MinValue);
+        var orderedStages = new[] { "view_item", "add_to_cart", "view_cart", "begin_checkout", "purchase" };
+        var stageEvents = db.AnalyticsEvents.AsNoTracking()
+            .Where(item => item.OccurredAt >= rangeStart && item.OccurredAt < rangeEnd &&
+                item.SessionId.HasValue &&
+                orderedStages.Contains(item.EventName) &&
+                (selectedDevice == null || item.DeviceType == selectedDevice))
+            .Select(item => new
+            {
+                item.AnalyticsEventId,
+                item.SessionId,
+                item.EventName,
+                item.OccurredAt
+            })
+            .OrderBy(item => item.SessionId)
+            .ThenBy(item => item.OccurredAt)
+            .ThenBy(item => item.AnalyticsEventId);
+
+        var sessionCounts = new int[orderedStages.Length];
+        Guid? currentSessionId = null;
+        var reachedStage = -1;
+        void CountReachedStages()
+        {
+            for (var stage = 0; stage <= reachedStage; stage++)
+                sessionCounts[stage]++;
+        }
+        await foreach (var item in stageEvents.AsAsyncEnumerable().WithCancellation(ct))
+        {
+            if (currentSessionId != item.SessionId)
+            {
+                if (currentSessionId.HasValue)
+                    CountReachedStages();
+                currentSessionId = item.SessionId;
+                reachedStage = -1;
+            }
+
+            var nextStage = reachedStage + 1;
+            if (nextStage < orderedStages.Length && item.EventName == orderedStages[nextStage])
+                reachedStage = nextStage;
+        }
+        if (currentSessionId.HasValue)
+            CountReachedStages();
+
+        var labels = new[] { "Product viewed", "Item added to cart", "Cart viewed", "Checkout started", "Purchase completed" };
+        var stages = orderedStages.Select((eventName, index) =>
+        {
+            var previous = index == 0 ? 0 : sessionCounts[index - 1];
+            var dropOff = index == 0 ? 0 : previous - sessionCounts[index];
+            return new FunnelStage(
+                eventName,
+                labels[index],
+                sessionCounts[index],
+                index == 0 || previous == 0 ? null : decimal.Round(sessionCounts[index] * 100m / previous, 1),
+                dropOff,
+                index == 0 || previous == 0 ? null : decimal.Round(dropOff * 100m / previous, 1));
+        }).ToArray();
+
+        var orders = db.Orders.AsNoTracking()
+            .Where(order => !order.IsDeleted && order.Status.Name != "Cancelled" &&
+                order.OrderDate >= rangeStart && order.OrderDate < rangeEnd);
+        if (selectedDevice is not null)
+        {
+            var purchaseEvents = db.AnalyticsEvents.AsNoTracking()
+                .Where(item => item.EventName == "purchase" &&
+                    item.OccurredAt >= rangeStart && item.OccurredAt < rangeEnd &&
+                    item.DeviceType == selectedDevice && item.TransactionId != null);
+            orders = orders.Where(order => purchaseEvents.Any(item =>
+                item.TransactionId == order.OrderId.ToString()));
+        }
+
+        var orderCount = await orders.CountAsync(ct);
+        var revenue = await orders.SumAsync(order => (decimal?)order.TotalAmount, ct) ?? 0;
+        return Ok(new FunnelReport(start, end, selectedDevice, stages, orderCount, revenue));
+    }
 
     [HttpPost("discounts/bulk"), Authorize(Policy = "StaffOnly")]
     public async Task<IActionResult> BulkDiscount(BulkDiscountRequest request, CancellationToken ct)

@@ -1,10 +1,12 @@
 import { api } from '../auth/apiClient'
+import { getAnalyticsDeviceType, getAnalyticsSessionId } from '../analytics/analytics'
 
 export type CartLine = {
   cartItemId: number
   variantId: number
   productId: number
   productName: string
+  categoryName: string
   size: string
   color: string
   imageUrl: string | null
@@ -86,7 +88,13 @@ export async function removeCartItem(cartItemId: number) { await api.delete(`/ap
 export async function getAddresses() { return (await api.get<Address[]>('/api/addresses')).data }
 export async function addAddress(request: AddressInput) { return (await api.post<Address>('/api/addresses', request)).data }
 export async function checkout(addressId: number, paymentMethod: 'CashOnDelivery', idempotencyKey: string) {
-  return (await api.post<OrderSummary>('/api/orders/checkout', { addressId, paymentMethod }, { headers: { 'Idempotency-Key': idempotencyKey } })).data
+  return (await api.post<OrderSummary>('/api/orders/checkout', { addressId, paymentMethod }, {
+    headers: {
+      'Idempotency-Key': idempotencyKey,
+      'X-Analytics-Session-Id': getAnalyticsSessionId(),
+      'X-Analytics-Device-Type': getAnalyticsDeviceType(),
+    },
+  })).data
 }
 export async function getOrders(page = 1) { return (await api.get<OrderPage>(`/api/orders?page=${page}&pageSize=12`)).data }
 export async function getOrder(id: string) { return (await api.get<OrderDetails>(`/api/orders/${id}`)).data }

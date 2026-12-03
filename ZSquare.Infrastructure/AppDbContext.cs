@@ -18,6 +18,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
     public DbSet<InventoryRestockLog> InventoryRestockLogs => Set<InventoryRestockLog>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<AnalyticsEvent> AnalyticsEvents => Set<AnalyticsEvent>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<OrderStatus> OrderStatuses => Set<OrderStatus>();

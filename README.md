@@ -12,7 +12,7 @@ API projects, with SQL Server persistence through Entity Framework Core.
 - Customer registration and login, cart, saved addresses, checkout, order
   history, and manager-reviewed cancellation requests with customer-visible updates.
 - Staff tools for products, variants, stock, images, orders, discounts,
-  restocking, and sales reporting.
+  restocking, sales reporting, and checkout funnel reporting.
 - Admin tools for user management, audit history, and review moderation.
 - Role-based authorization for customers, managers, and administrators.
 
@@ -141,6 +141,32 @@ the order is still `Pending` before applying the existing cancellation effects.
 The generic manager order-status endpoint cannot cancel an order. Request
 decisions are persisted in the additive `OrderCancellationRequests` migration;
 apply it with the database migration command in “Run locally”.
+
+## Checkout funnel analytics
+
+The storefront sends whitelisted `view_item`, `add_to_cart`,
+`remove_from_cart`, `view_cart`, and `begin_checkout` events to the first-party
+`POST /api/analytics/events` endpoint. A random browser-session identifier and
+coarse viewport device category support distinct-session counts. The request
+does not include authentication credentials, customer IDs, or personal data.
+Purchase events are created by the API only after successful order creation,
+use the order ID as the unique transaction ID, and derive item details and
+totals from persisted order records. The report excludes cancelled orders from
+revenue and order count, matching existing sales reports.
+
+Apply the `CheckoutFunnelAnalytics` migration with the database update command
+above before deploying the new API. Managers and administrators see the report
+on the existing staff dashboard; the existing `StaffOnly` policy protects its
+data endpoint. The report counts distinct sessions progressing through stages
+in order, while revenue and order count come from server-confirmed,
+non-cancelled order records.
+
+In Vite development mode, events are logged to the browser console and are not
+sent to the API. Set `VITE_ANALYTICS_DEBUG=true` to enable that local-only mode
+in another environment; leave it unset in production. No vendor account or
+client-side analytics SDK is required. Event rows currently have no automatic
+retention/cleanup policy, so database operators should account for continued
+growth.
 
 Run the backend tests with:
 

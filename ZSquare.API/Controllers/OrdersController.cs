@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ZSquare.Application.Analytics;
 using ZSquare.API.Security;
 using ZSquare.Application.Commerce;
 namespace ZSquare.API.Controllers;
@@ -8,7 +9,11 @@ namespace ZSquare.API.Controllers;
 [ApiController]
 [Route("api/orders")]
 [Authorize(Policy = "CustomerOrAdmin")]
-public sealed class OrdersController(ICustomerCommerceService commerce, IOrderSupportService orderSupport) : ControllerBase
+public sealed class OrdersController(
+    ICustomerCommerceService commerce,
+    IOrderSupportService orderSupport,
+    IServiceScopeFactory scopeFactory,
+    ILogger<OrdersController> logger) : ControllerBase
 {
     [HttpPost("checkout")]
     public async Task<IActionResult> Checkout(
@@ -24,6 +29,27 @@ public sealed class OrdersController(ICustomerCommerceService commerce, IOrderSu
         if (!result.Succeeded)
             return CartController.Failure(result.Error!);
         var checkout = result.Value!;
+        var sessionId = Guid.TryParse(Request.Headers["X-Analytics-Session-Id"].ToString(), out var parsedSessionId)
+            ? parsedSessionId
+            : (Guid?)null;
+        var deviceType = Request.Headers["X-Analytics-Device-Type"].ToString();
+        if (deviceType is not ("mobile" or "tablet" or "desktop"))
+            deviceType = "unknown";
+        var orderId = checkout.Order.OrderId;
+        HttpContext.Response.OnCompleted(async () =>
+        {
+            try
+            {
+                await using var scope = scopeFactory.CreateAsyncScope();
+                var analytics = scope.ServiceProvider.GetRequiredService<IAnalyticsEventService>();
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                await analytics.RecordPurchaseAsync(orderId, sessionId, deviceType, timeout.Token);
+            }
+            catch (Exception exception)
+            {
+                logger.LogWarning(exception, "Purchase analytics could not be recorded for order {OrderId}.", orderId);
+            }
+        });
         return checkout.Replayed
             ? Ok(checkout.Order)
             : CreatedAtAction(nameof(Detail), new { id = checkout.Order.OrderId }, checkout.Order);

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { assetUrl, colorValue, formatPrice, getProduct, type ProductDetails } from './productApi'
 import { useAuth } from '../auth/AuthContext'
 import { addCartItem, notifyCartUpdated } from './shoppingApi'
 import CompleteTheLook from '../components/CompleteTheLook'
+import { trackItemAdded, trackItemViewed } from '../analytics/analytics'
 
 export default function ProductDetailsPage() {
   const { id = '' } = useParams()
@@ -15,8 +16,10 @@ export default function ProductDetailsPage() {
   const [imageIndex, setImageIndex] = useState(0)
   const [selectedColor, setSelectedColor] = useState('')
   const [selectedSize, setSelectedSize] = useState('')
+  const [selectionLoadedForProduct, setSelectionLoadedForProduct] = useState<number | null>(null)
   const [adding, setAdding] = useState(false)
   const [cartError, setCartError] = useState('')
+  const trackedProductId = useRef<number | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -31,6 +34,7 @@ export default function ProductDetailsPage() {
           ?? item.variants[0]
         setSelectedColor(availableVariant?.color ?? '')
         setSelectedSize(availableVariant?.size ?? '')
+        setSelectionLoadedForProduct(item.id)
       })
       .catch(() => { if (!controller.signal.aborted) setNotFound(true) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
@@ -47,8 +51,14 @@ export default function ProductDetailsPage() {
     ? Math.round((selectedVariant.originalPrice * (100 - selectedVariant.discountPercent) / 100 + Number.EPSILON) * 100) / 100
     : selectedVariant?.price ?? product?.price
 
+  useEffect(() => {
+    if (!product || selectionLoadedForProduct !== product.id || trackedProductId.current === product.id) return
+    trackedProductId.current = product.id
+    trackItemViewed(product, selectedVariant)
+  }, [product, selectedVariant, selectionLoadedForProduct])
+
   async function addSelectedVariant() {
-    if (!selectedVariant?.inStock) return
+    if (!product || !selectedVariant?.inStock) return
     if (!user) {
       navigate('/login', { state: null })
       return
@@ -61,6 +71,7 @@ export default function ProductDetailsPage() {
     setCartError('')
     try {
       await addCartItem(selectedVariant.variantId)
+      trackItemAdded(product, selectedVariant)
       notifyCartUpdated()
       navigate('/cart')
     } catch (error) {

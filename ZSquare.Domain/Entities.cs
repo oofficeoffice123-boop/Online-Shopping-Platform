@@ -214,6 +214,17 @@ public sealed class AuditLog
     public User? Actor { get; set; }
 }
 
+public sealed class AnalyticsEvent
+{
+    public long AnalyticsEventId { get; set; }
+    public string EventName { get; set; } = null!;
+    public Guid? SessionId { get; set; }
+    public string DeviceType { get; set; } = null!;
+    public DateTime OccurredAt { get; set; }
+    public string? TransactionId { get; set; }
+    public string PayloadJson { get; set; } = null!;
+}
+
 public sealed class Cart
 {
     public int CartId { get; set; }

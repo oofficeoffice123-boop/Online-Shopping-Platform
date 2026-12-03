@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../auth/apiClient'
 import { Feedback } from '../components/ui/Feedback'
 import ManageCancellationRequests from '../components/ManageCancellationRequests'
+import FunnelReport from './FunnelReport'
 import './ManagePage.css'
 import './ManagerWorkspace.css'
 
@@ -57,6 +58,7 @@ export default function ManagerDashboardPage() {
 
     {error && <Feedback className="workspace-alert">{error}</Feedback>}
     {loading ? <div className="workspace-loading">Loading your store overview…</div> : <>
+      <FunnelReport />
       <section className="metric-grid" aria-label="Inventory summary">
         <article className="metric-card"><span>Tracked variants</span><strong>{summary?.variantCount.toLocaleString() ?? '—'}</strong><small>Across the catalog</small></article>
         <article className="metric-card"><span>Units on hand</span><strong>{summary?.totalUnits.toLocaleString() ?? '—'}</strong><small>Available inventory</small></article>

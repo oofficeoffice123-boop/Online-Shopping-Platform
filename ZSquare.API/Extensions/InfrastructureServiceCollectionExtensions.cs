@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using ZSquare.Application.Analytics;
 using ZSquare.Application.Auth;
 using ZSquare.Application.Chat;
 using ZSquare.Application.Commerce;
 using ZSquare.Application.Search;
 using ZSquare.Infrastructure;
 using ZSquare.Infrastructure.Auth;
+using ZSquare.Infrastructure.Analytics;
 using ZSquare.Infrastructure.Chat;
 using ZSquare.Infrastructure.Commerce;
 using ZSquare.Infrastructure.Import;
@@ -42,6 +44,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IProductBrowsingService, ProductSearchService>();
         services.AddScoped<ICustomerCommerceService, CustomerCommerceService>();
         services.AddScoped<IOrderSupportService, OrderSupportService>();
+        services.AddScoped<IAnalyticsEventService, AnalyticsEventService>();
 
         return services;
     }

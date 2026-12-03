@@ -1,8 +1,9 @@
 import axios from 'axios'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { assetUrl } from './productApi'
 import { addAddress, checkout, getAddresses, getCart, money, notifyCartUpdated, type Address, type Cart } from './shoppingApi'
+import { trackCheckoutStarted } from '../analytics/analytics'
 
 const emptyAddress = { line1: '', line2: '', city: '', postalCode: '', country: 'Pakistan', isDefault: false }
 
@@ -18,10 +19,15 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(true)
   const [errors, setErrors] = useState<string[]>([])
   const [pageError, setPageError] = useState('')
+  const checkoutStarted = useRef(false)
 
   async function refresh() {
     const [nextCart, nextAddresses] = await Promise.all([getCart(), getAddresses()])
     setCart(nextCart)
+    if (nextCart.items.length > 0 && !checkoutStarted.current) {
+      checkoutStarted.current = true
+      trackCheckoutStarted(nextCart)
+    }
     setAddresses(nextAddresses)
     setAddressId(current => current || nextAddresses.find(address => address.isDefault)?.addressId || nextAddresses[0]?.addressId || '')
   }

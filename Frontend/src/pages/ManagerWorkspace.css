@@ -158,6 +158,35 @@
 .entry-issue,.entry-ok { display: block; margin-top: 4px; font-size: 8px; white-space: normal; }
 .entry-issue { color: #b35142; }
 .entry-ok { color: #6c895f; }
+.funnel-panel { margin: 0 0 20px !important; }
+.funnel-heading { align-items: flex-start; }
+.funnel-filters { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 8px; }
+.funnel-filters label { display: grid; min-width: 125px; gap: 5px; color: #777f73; font-size: 9px; font-weight: 650; }
+.funnel-filters input,.funnel-filters select { width: 100%; height: 35px; padding: 0 8px; border: 1px solid #dfe4dc; border-radius: 6px; background: #fff; color: #394236; font-size: 10px; }
+.funnel-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0 0 18px; }
+.funnel-metrics article { display: grid; gap: 7px; padding: 13px 15px; border: 1px solid #e8ebe4; border-radius: 8px; background: #fafbf9; }
+.funnel-metrics article > span { color: #737b70; font-size: 10px; }
+.funnel-metrics article > strong { overflow-wrap: anywhere; color: #2f3d2c; font-size: 22px; letter-spacing: -.03em; }
+.funnel-metrics article > small { color: #92988e; font-size: 9px; }
+.funnel-stages { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.funnel-stages li { display: grid; gap: 6px; }
+.funnel-stage-heading,.funnel-stage-stats { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.funnel-stage-heading > strong { color: #465143; font-size: 11px; font-weight: 650; }
+.funnel-stage-heading > b { color: #354431; font-size: 12px; white-space: nowrap; }
+.funnel-stage-heading > b span { color: #8d9589; font-size: 9px; font-weight: 500; }
+.funnel-stage-track { height: 8px; overflow: hidden; border-radius: 999px; background: #eff2ec; }
+.funnel-stage-track span { display: block; height: 100%; min-width: 0; border-radius: inherit; background: linear-gradient(90deg,#85a276,#58754f); transition: width .2s ease; }
+.funnel-stage-stats { color: #92998e; font-size: 9px; }
+.funnel-data-note { margin: 17px 0 0; padding-top: 12px; border-top: 1px solid #edf0ea; color: #838b7f; font-size: 9px; line-height: 1.6; }
+.funnel-empty { display: grid; min-height: 130px; align-content: center; justify-items: center; gap: 8px; border: 1px dashed #dfe5db; border-radius: 8px; background: #fcfdfb; color: #788273; text-align: center; }
+.funnel-empty strong { color: #52614c; font-size: 12px; font-weight: 650; }
+.funnel-empty span { max-width: 340px; font-size: 10px; line-height: 1.5; }
+@media(max-width:700px) {
+  .funnel-heading { flex-direction: column; }
+  .funnel-filters { width: 100%; justify-content: stretch; }
+  .funnel-filters label { min-width: 0; flex: 1; }
+  .funnel-metrics { grid-template-columns: 1fr; }
+}
 .restock-confirm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; }
 .restock-confirm-row > span { color: #8e968a; font-size: 9px; }
 .inventory-page .order-detail-backdrop { overflow-y: auto; padding: 16px; }
