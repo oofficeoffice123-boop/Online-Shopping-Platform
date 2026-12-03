@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import '../App.css'
+import { apiBase } from '../auth/apiClient'
 
 type Filters = {
   category: string | null
@@ -30,8 +31,6 @@ const emptyFilters: Filters = {
   category: null, minPrice: null, maxPrice: null, color: null, keyword: null,
   size: null, sort: null, page: 1, pageSize: 20,
 }
-
-const apiBase = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5264'
 
 export default function StorePage() {
   const [query, setQuery] = useState('')

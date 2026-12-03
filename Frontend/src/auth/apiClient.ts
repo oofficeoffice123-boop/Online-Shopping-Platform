@@ -1,6 +1,16 @@
 import axios, { AxiosHeaders, type InternalAxiosRequestConfig } from 'axios'
 
-const apiBase = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5264'
+const apiBase = (() => {
+  const configuredBase = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5264'
+  const apiUrl = new URL(configuredBase, window.location.href)
+  const localHosts = ['localhost', '127.0.0.1']
+  if (localHosts.includes(window.location.hostname) && localHosts.includes(apiUrl.hostname)) {
+    apiUrl.hostname = window.location.hostname
+  }
+  return apiUrl.toString().replace(/\/$/, '')
+})()
+
+export { apiBase }
 
 export const api = axios.create({
   baseURL: apiBase,

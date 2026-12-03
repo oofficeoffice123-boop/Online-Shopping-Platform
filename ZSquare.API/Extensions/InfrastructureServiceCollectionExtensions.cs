@@ -35,6 +35,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IProductFilterInterpreter, AiProductFilterInterpreter>();
         services.AddScoped<IChatAssistantService, CohereChatAssistantService>();
         services.AddScoped<IProductRagRetriever, CohereProductRagRetriever>();
+        services.AddScoped<IManagerAssistantService, ManagerAssistantService>();
         services.AddScoped<ISearchCatalogProvider, CachedSearchCatalogProvider>();
         services.AddScoped<IProductSearchService, ProductSearchService>();
         services.AddScoped<IProductBrowsingService, ProductSearchService>();

@@ -50,7 +50,7 @@ export default function ManagerDashboardPage() {
 
   return <main className="manage-page manager-dashboard">
     <header className="workspace-header">
-      <div><p className="eyebrow">Z SQUARE <span>/</span> OPERATIONS</p><h1>Dashboard</h1></div>
+      <div><p className="eyebrow">Manager / Dashboard</p><h1>Dashboard</h1></div>
       <span className="workspace-live"><i /> LIVE OVERVIEW</span>
     </header>
 

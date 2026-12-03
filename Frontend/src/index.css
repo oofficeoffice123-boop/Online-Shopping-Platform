@@ -1,7 +1,35 @@
 :root {
-  font-family: Arial, Helvetica, sans-serif;
-  color: #302a25;
-  background: #fbfaf8;
+  --color-canvas: #fbfaf8;
+  --color-surface: #fff;
+  --color-ink: #302a25;
+  --color-muted: #766c63;
+  --color-green: #315b48;
+  --color-brown: #8e634a;
+  --color-border: #e7e2dc;
+  --color-warning: #a3762b;
+  --color-danger: #9a392e;
+  --font-heading: Arial, Helvetica, sans-serif;
+  --font-body: Arial, Helvetica, sans-serif;
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-lg: 20px;
+  --text-xl: 32px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 3px 14px #25321e08;
+  --content-width: 1280px;
+  --page-gutter: 24px;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: var(--color-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -12,5 +40,5 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, input, select { font: inherit; }
-button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #8e634a; outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--color-brown); outline-offset: 2px; }
 .admin-review-pagination > div { display: flex; align-items: center; gap: 12px; }

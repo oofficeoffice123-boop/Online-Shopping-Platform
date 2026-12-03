@@ -15,7 +15,7 @@ export default function ManagePage() {
 
   return <main className="manage-page">
     <section className="manager-hero">
-      <div><p className="eyebrow">Z SQUARE  |  OPERATIONS</p><h1>Inventory control</h1></div>
+      <div><p className="eyebrow">Manager / Manage products</p><h1>Inventory control</h1></div>
       <span className="manager-live"><i /> LIVE INVENTORY</span>
     </section>
     <InventoryWorkspace categories={categories} />

@@ -15,16 +15,10 @@ public sealed class CohereChatClient(HttpClient httpClient, IConfiguration confi
     public Task<string> GenerateJsonAsync(
         IReadOnlyList<CohereChatMessage> messages,
         CancellationToken cancellationToken = default) =>
-        SendAsync(messages, jsonMode: true, cancellationToken);
-
-    public Task<string> GenerateTextAsync(
-        IReadOnlyList<CohereChatMessage> messages,
-        CancellationToken cancellationToken = default) =>
-        SendAsync(messages, jsonMode: false, cancellationToken);
+        SendAsync(messages, cancellationToken);
 
     private async Task<string> SendAsync(
         IReadOnlyList<CohereChatMessage> messages,
-        bool jsonMode,
         CancellationToken cancellationToken)
     {
         var apiKey = configuration["Ai:ApiKey"];
@@ -37,11 +31,10 @@ public sealed class CohereChatClient(HttpClient httpClient, IConfiguration confi
             ["model"] = model,
             ["stream"] = false,
             ["messages"] = messages,
-            ["max_tokens"] = jsonMode ? 1000 : 500,
-            ["temperature"] = jsonMode ? 0 : 0.3
+            ["max_tokens"] = 1000,
+            ["temperature"] = 0
         };
-        if (jsonMode)
-            payload["response_format"] = new { type = "json_object" };
+        payload["response_format"] = new { type = "json_object" };
 
         using var request = new HttpRequestMessage(HttpMethod.Post, ChatEndpoint);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);

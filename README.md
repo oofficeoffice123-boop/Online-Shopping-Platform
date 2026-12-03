@@ -82,6 +82,15 @@ For other environments, set `Ai__ApiKey`. Override the models with
 sent to the frontend. Chat requests are limited to 12 per minute per IP. Do not
 commit API keys or place them in `appsettings.json`.
 
+The Manager/Admin chat widget is a separate, staff-only assistant backed by
+the application database; it does not send inventory, order, or sales data to
+Cohere. It can look up exact SKU stock, low/out-of-stock variants, products,
+orders, and monthly/yearly sales. It can prepare stock, variant price, and
+product activation changes, but only applies them after the manager confirms.
+Example requests include `stock for SKU-123`, `show low stock`,
+`order 1234`, `sales this month`, `restock SKU-123 by 10`, and
+`set price for SKU-123 to 2500`.
+
 Development accounts are seeded when their corresponding password settings
 are provided. Configure `Auth:SeedPasswords:Admin`,
 `Auth:SeedPasswords:Manager`, and `Auth:SeedPasswords:Customer` with

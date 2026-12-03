@@ -30,7 +30,7 @@ export default function AdminAuditLogPage() {
   useEffect(() => { void load() }, [load])
 
   return <main className="admin-shell">
-    <PageHeading className="admin-page-heading" eyebrow="Z SQUARE / ADMINISTRATION" title="Audit history" actions={<button className="admin-secondary" type="button" disabled={loading} onClick={() => void load()}>Refresh</button>} />
+    <PageHeading className="admin-page-heading" eyebrow="Admin / Audit log" title="Audit history" actions={<button className="admin-secondary" type="button" disabled={loading} onClick={() => void load()}>Refresh</button>} />
     {error && <Feedback>{error}</Feedback>}
     <section className="admin-panel">
       <PanelHeading eyebrow="RECENT ACTIVITY" title={`${data?.totalCount ?? 0} recorded actions`} />

@@ -153,7 +153,7 @@ export default function ProductListPage() {
 
   return <main className="browse-shell browse-list-shell">
     <section className="list-hero">
-      <p className="eyebrow">THE Z SQUARE COLLECTON</p>
+      <p className="eyebrow">THE Z SQUARE COLLECTION</p>
       <h1>Find your next <em>favorite.</em></h1>
       <form className="browse-search" onSubmit={event => void submitSearch(event)}>
         <input aria-label="Search the collection" maxLength={200} value={query} onChange={event => setQuery(event.target.value)} placeholder="Describe what you’re looking for" />

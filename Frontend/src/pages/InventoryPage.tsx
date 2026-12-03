@@ -165,7 +165,7 @@ export default function InventoryPage() {
   const canRestock = restockEntries.length > 0 && restockEntries.every(entry => entry.match && !entry.issue)
 
   return <main className="manage-page inventory-page">
-    <header className="workspace-header"><div><p className="eyebrow">Z SQUARE <span>/</span> OPERATIONS</p><h1>Inventory</h1></div><span className="workspace-live"><i /> STOCK CONTROL</span></header>
+    <header className="workspace-header"><div><p className="eyebrow">Manager / Inventory</p><h1>Inventory</h1></div><span className="workspace-live"><i /> STOCK CONTROL</span></header>
 
     {error && <Feedback className="workspace-alert">{error}</Feedback>}{notice && <Feedback kind="notice" className="workspace-notice">{notice}</Feedback>}
 
