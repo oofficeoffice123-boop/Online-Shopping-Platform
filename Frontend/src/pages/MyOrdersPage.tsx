@@ -53,7 +53,7 @@ export default function MyOrdersPage() {
   }
 
   return <main className="commerce-page">
-    <div className="commerce-heading"><p className="eyebrow">YOUR SHOPPING HISTORY</p><h1>My orders</h1></div>
+    <div className="commerce-heading"><h1>My orders</h1></div>
     {loading ? <p>Loading orders…</p> : error ? <p className="shopping-error">{error}</p> : !page?.items.length ? <section className="commerce-empty"><h2>No orders yet</h2><p>Your orders will appear here after checkout.</p><Link className="browse-cta" to="/products">Explore the collection</Link></section> : <>
       {cancellationError && <p className="order-update-error" role="status">{cancellationError}</p>}
       <section className="order-list">{page.items.map(order => {

@@ -95,7 +95,7 @@ export default function ManageCancellationRequests() {
 
   return <section className="dashboard-panel cancellation-review-panel" aria-labelledby="cancellation-review-title">
     <div className="panel-heading">
-      <div><p className="panel-kicker">CUSTOMER REQUESTS</p><h2 id="cancellation-review-title">Cancellation review</h2><p className="panel-subtitle">Approval cancels the order only if it is still Pending.</p></div>
+      <div><p className="panel-kicker">CUSTOMER REQUESTS</p><h2 id="cancellation-review-title">Cancellation review</h2></div>
       <label className="cancellation-filter">Show
         <select value={status} onChange={event => { setStatus(event.target.value); setPageNumber(1) }}>
           <option value="Pending">Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option><option value="All">All</option>

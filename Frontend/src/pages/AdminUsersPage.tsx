@@ -108,7 +108,7 @@ export default function AdminUsersPage() {
   }
 
   return <main className="admin-shell">
-    <PageHeading className="admin-page-heading" eyebrow="Admin / User management" title="User management" description="Create accounts, change access, reset passwords, and restore soft-deleted users." actions={<button className="admin-primary" type="button" onClick={() => { setCreating(true); setError(''); setNotice('') }}>+ Create user</button>} />
+    <PageHeading className="admin-page-heading" eyebrow="Admin / User management" title="User management" actions={<button className="admin-primary" type="button" onClick={() => { setCreating(true); setError(''); setNotice('') }}>+ Create user</button>} />
     {error && <Feedback>{error}</Feedback>}{notice && <Feedback kind="notice">{notice}</Feedback>}
 
     {creating && <Modal title="Create a user" eyebrow="NEW ACCOUNT" closeDisabled={saving} onClose={() => { setCreating(false); setCreateDraft(blankUser); setError('') }}>

@@ -49,7 +49,7 @@ export default function CartPage() {
   if (!cart) return <main className="commerce-page"><p className="shopping-error">{error || 'Your bag could not be loaded.'}</p></main>
 
   return <main className="commerce-page">
-    <div className="commerce-heading"><p className="eyebrow">YOUR SELECTION</p><h1>Shopping bag</h1></div>
+    <div className="commerce-heading"><h1>Shopping bag</h1></div>
     {error && <p className="shopping-error" role="alert">{error}</p>}
     {cart.items.length === 0 ? <section className="commerce-empty"><h2>Your bag is empty</h2><p>Find something you love in the collection.</p><Link className="browse-cta" to="/products">Continue shopping</Link></section> : <div className="commerce-layout">
       <section className="cart-lines">
@@ -63,7 +63,7 @@ export default function CartPage() {
           <strong className="cart-line-total">{money(item.lineTotal)}</strong>
         </article>)}
       </section>
-      <aside className="commerce-summary"><h2>Summary</h2><p><span>Subtotal</span><strong>{money(cart.subtotal)}</strong></p><small>Shipping is confirmed at checkout.</small>
+      <aside className="commerce-summary"><h2>Summary</h2><p><span>Subtotal</span><strong>{money(cart.subtotal)}</strong></p>
         <Link className="browse-cta" to="/checkout">Continue to checkout <span>→</span></Link>
       </aside>
     </div>}

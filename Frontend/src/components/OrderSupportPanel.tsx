@@ -125,9 +125,7 @@ export default function OrderSupportPanel({ orderId, onOrderStatusChange }: Prop
 
   return <section className="order-support" aria-labelledby="order-support-title">
     <div className="order-support-heading">
-      <p className="eyebrow">ORDER HELP</p>
       <h2 id="order-support-title">Order support</h2>
-      <p>Ask about this order’s current status or request a cancellation review.</p>
     </div>
     {error && <p className="order-support-error" role="alert">{error}</p>}
     {notice && <p className="order-support-notice" role="status">{notice}</p>}

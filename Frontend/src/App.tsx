@@ -189,7 +189,7 @@ export default function App() {
 
     {cartDrawerOpen && user?.role === 'Customer' && <div className="cart-drawer-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setCartDrawerOpen(false) }}>
       <aside className="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
-        <header className="cart-drawer-header"><div><p className="eyebrow">YOUR SELECTION</p><h2 id="cart-drawer-title">Your bag</h2></div><button type="button" className="cart-drawer-close" aria-label="Close bag" onClick={() => setCartDrawerOpen(false)}>×</button></header>
+        <header className="cart-drawer-header"><div><h2 id="cart-drawer-title">Your bag</h2></div><button type="button" className="cart-drawer-close" aria-label="Close bag" onClick={() => setCartDrawerOpen(false)}>×</button></header>
         {cartDrawerError && <p className="cart-drawer-error" role="alert">{cartDrawerError}</p>}
         {!cart ? <p className="cart-drawer-empty">Your bag could not be loaded. Please close and try again.</p> : cart.items.length === 0 ? <div className="cart-drawer-empty"><p>Your bag is empty.</p><Link to="/products" onClick={() => setCartDrawerOpen(false)}>Browse the collection</Link></div> : <>
           <div className="cart-drawer-items">{cart.items.map(item => <article className="cart-drawer-item" key={item.cartItemId}>

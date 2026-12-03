@@ -50,7 +50,6 @@ export default function CompleteTheLook({ productIds, excludedProductIds }: Prop
     <div className="complete-look-heading">
       <p className="eyebrow">OPTIONAL PAIRINGS</p>
       <h2>Complete the look</h2>
-      <p>Complementary pieces selected from the current catalog.</p>
     </div>
     {loading ? <p className="complete-look-message">Finding in-stock pieces…</p>
       : error ? <p className="complete-look-error" role="status">{error}</p>

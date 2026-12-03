@@ -48,7 +48,7 @@ export default function ManageReviewsPage() {
   }
 
   return <main className="admin-reviews-shell">
-    <PageHeading className="admin-review-header" eyebrow={`${isAdmin ? 'Admin' : 'Manager'} / Review moderation`} title="Review moderation" description="Review customer feedback, hide inappropriate comments, and manage removals." actions={<span className="review-count-chip">{data?.totalCount ?? 0} reviews</span>} />
+    <PageHeading className="admin-review-header" eyebrow={`${isAdmin ? 'Admin' : 'Manager'} / Review moderation`} title="Review moderation" actions={<span className="review-count-chip">{data?.totalCount ?? 0} reviews</span>} />
     {error && <Feedback>{error}</Feedback>}
     <section className="admin-panel">
       <div className="admin-review-filters"><label>Product ID<input type="number" min="1" placeholder="Any product" value={productId} onChange={event => { setProductId(event.target.value); setPage(1) }} /></label><label>Rating<select value={rating} onChange={event => { setRating(event.target.value); setPage(1) }}><option value="">All ratings</option>{[5,4,3,2,1].map(value => <option key={value} value={value}>{value} stars</option>)}</select></label><label>Moderation state<select value={hidden} onChange={event => { setHidden(event.target.value); setPage(1) }}><option value="">All comments</option><option value="false">Not hidden</option><option value="true">Hidden</option></select></label><button className="admin-secondary" type="button" disabled={loading} onClick={() => void load()}>Refresh</button></div>

@@ -185,10 +185,10 @@ function InventoryWorkspace({ categories }: { categories: any[] }) {
 
   return <div className="inventory-workspace">
     <div className="inventory-metrics">
-      <article><span>Tracked variants</span><strong>{summary?.variantCount ?? '-'}</strong><small>Across active catalog records</small></article>
-      <article><span>Units on hand</span><strong>{summary?.totalUnits.toLocaleString() ?? '-'}</strong><small>Total sellable stock</small></article>
-      <article className="inventory-metric-warn"><span>Running low</span><strong>{summary?.lowStockCount ?? '-'}</strong><small>1-9 units remaining</small></article>
-      <article className="inventory-metric-critical"><span>Out of stock</span><strong>{summary?.outOfStockCount ?? '-'}</strong><small>Needs replenishment</small></article>
+      <article><span>Tracked variants</span><strong>{summary?.variantCount ?? '-'}</strong></article>
+      <article><span>Units on hand</span><strong>{summary?.totalUnits.toLocaleString() ?? '-'}</strong></article>
+      <article className="inventory-metric-warn"><span>Running low</span><strong>{summary?.lowStockCount ?? '-'}</strong></article>
+      <article className="inventory-metric-critical"><span>Out of stock</span><strong>{summary?.outOfStockCount ?? '-'}</strong></article>
     </div>
 
     <section className="inventory-low-panel">

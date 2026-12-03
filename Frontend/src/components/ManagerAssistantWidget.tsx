@@ -256,7 +256,7 @@ export default function ManagerAssistantWidget() {
         <section className="manager-assistant-panel" role="dialog" aria-label="Manager operations assistant">
           <header className="manager-assistant-header">
             <div className="manager-assistant-avatar" aria-hidden="true">Z</div>
-            <div><strong>Manager assistant</strong><span>Inventory · orders · sales</span></div>
+            <div><strong>Manager assistant</strong></div>
             <button type="button" onClick={startNewChat} disabled={isSending || Boolean(busyActionId)}>New chat</button>
             <button type="button" className="manager-assistant-close" aria-label="Close assistant" onClick={() => setIsOpen(false)}>×</button>
           </header>
