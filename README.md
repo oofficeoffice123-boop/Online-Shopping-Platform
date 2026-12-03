@@ -7,6 +7,7 @@ API projects, with SQL Server persistence through Entity Framework Core.
 ## Features
 
 - Product browsing, search, filtering, and product reviews.
+- Cohere-powered RAG shopping assistant grounded in the live product catalog.
 - Customer registration and login, cart, saved addresses, checkout, order
   history, and order cancellation.
 - Staff tools for products, variants, stock, images, orders, discounts,
@@ -64,6 +65,22 @@ development, configure it with user-secrets:
 ```powershell
 dotnet user-secrets set --project ZSquare.API/ZSquare.API.csproj "Jwt:SigningKey" "your-local-secret-at-least-32-characters"
 ```
+
+Smart search and the RAG shopping assistant use Cohere Chat with the
+`command-a-03-2025` model by default. Product retrieval uses Cohere Embed (`embed-v4.0` by
+default), cosine similarity, and a process-local embedding cache that updates
+when product text changes. The first chat request builds the catalog index;
+embedding requests are batched in groups of at most 96. Set `Ai:ApiKey` using
+user-secrets for local development:
+
+```powershell
+dotnet user-secrets set --project ZSquare.API/ZSquare.API.csproj "Ai:ApiKey" "your-cohere-api-key"
+```
+
+For other environments, set `Ai__ApiKey`. Override the models with
+`Ai__Model` and `Ai__EmbeddingModel`. The key stays on the server and is never
+sent to the frontend. Chat requests are limited to 12 per minute per IP. Do not
+commit API keys or place them in `appsettings.json`.
 
 Development accounts are seeded when their corresponding password settings
 are provided. Configure `Auth:SeedPasswords:Admin`,

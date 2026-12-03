@@ -22,6 +22,7 @@ import AccessDeniedPage from './pages/AccessDeniedPage'
 import { getCart, type Cart } from './pages/shoppingApi'
 import { api } from './auth/apiClient'
 import type { AllowedPage } from './auth/ProtectedRoute'
+import ChatbotWidget from './components/ChatbotWidget'
 
 export default function App() {
   const { user, isLoading, logout } = useAuth()
@@ -138,6 +139,7 @@ export default function App() {
       <Route path="/access-denied" element={<AccessDeniedPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes></Fragment>
+    <ChatbotWidget />
   </>
 }
 import './App.css'

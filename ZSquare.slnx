@@ -3,4 +3,5 @@
   <Project Path="ZSquare.Application/ZSquare.Application.csproj" />
   <Project Path="ZSquare.Infrastructure/ZSquare.Infrastructure.csproj" />
   <Project Path="ZSquare.API/ZSquare.API.csproj" />
+  <Project Path="tests/ZSquare.Infrastructure.Tests/ZSquare.Infrastructure.Tests.csproj" />
 </Solution>

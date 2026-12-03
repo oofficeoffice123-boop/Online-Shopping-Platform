@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Serilog;
 using ZSquare.API.Extensions;
 using ZSquare.API.Middleware;
+using ZSquare.Application.Chat;
 using ZSquare.Application.Search;
 using ZSquare.Infrastructure;
 using ZSquare.Infrastructure.Auth;
@@ -93,6 +94,50 @@ app.MapPost("/api/search/smart", async (SmartSearchRequestDto request, ISmartSea
     .AllowAnonymous()
     .RequireRateLimiting("SmartSearch")
     .WithTags("Search");
+
+app.MapPost("/api/chat", async (
+    ChatRequestDto request,
+    IChatAssistantService assistant,
+    CancellationToken cancellationToken) =>
+{
+    const int maxMessageLength = 1000;
+    const int maxHistoryMessages = 12;
+
+    var message = request.Message?.Trim();
+    if (string.IsNullOrWhiteSpace(message) || message.Length > maxMessageLength)
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            [nameof(request.Message)] = [$"Message is required and must be at most {maxMessageLength} characters."]
+        });
+
+    if (request.History is { Count: > maxHistoryMessages })
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            [nameof(request.History)] = [$"History must contain at most {maxHistoryMessages} messages."]
+        });
+
+    var history = new List<ChatTurnDto>();
+    foreach (var turn in request.History ?? [])
+    {
+        var role = turn?.Role?.Trim().ToLowerInvariant();
+        var content = turn?.Content?.Trim();
+        if (role is not ("user" or "assistant") ||
+            string.IsNullOrWhiteSpace(content) || content.Length > maxMessageLength)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                [nameof(request.History)] = ["History entries must have a user or assistant role and content of at most 1000 characters."]
+            });
+        }
+
+        history.Add(new ChatTurnDto(role, content));
+    }
+
+    return Results.Ok(await assistant.ReplyAsync(history, message, cancellationToken));
+})
+    .AllowAnonymous()
+    .RequireRateLimiting("Chat")
+    .WithTags("Chat");
 
 app.MapGet("/api/search/products", async (
     string? category,

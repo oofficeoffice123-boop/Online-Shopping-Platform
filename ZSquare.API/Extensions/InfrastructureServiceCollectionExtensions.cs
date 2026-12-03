@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using ZSquare.Application.Auth;
+using ZSquare.Application.Chat;
 using ZSquare.Application.Commerce;
 using ZSquare.Application.Search;
 using ZSquare.Infrastructure;
 using ZSquare.Infrastructure.Auth;
+using ZSquare.Infrastructure.Chat;
 using ZSquare.Infrastructure.Commerce;
 using ZSquare.Infrastructure.Import;
 using ZSquare.Infrastructure.Search;
@@ -27,8 +29,12 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddScoped<DevelopmentUserSeeder>();
         services.AddHostedService<RefreshTokenCleanupService>();
-        services.AddHttpClient<AiProductFilterInterpreter>(client => client.Timeout = TimeSpan.FromSeconds(10));
-        services.AddScoped<IProductFilterInterpreter>(provider => provider.GetRequiredService<AiProductFilterInterpreter>());
+        services.AddHttpClient<CohereChatClient>(client => client.Timeout = TimeSpan.FromSeconds(20));
+        services.AddHttpClient<CohereEmbeddingClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddSingleton<ProductEmbeddingIndex>();
+        services.AddScoped<IProductFilterInterpreter, AiProductFilterInterpreter>();
+        services.AddScoped<IChatAssistantService, CohereChatAssistantService>();
+        services.AddScoped<IProductRagRetriever, CohereProductRagRetriever>();
         services.AddScoped<ISearchCatalogProvider, CachedSearchCatalogProvider>();
         services.AddScoped<IProductSearchService, ProductSearchService>();
         services.AddScoped<IProductBrowsingService, ProductSearchService>();
