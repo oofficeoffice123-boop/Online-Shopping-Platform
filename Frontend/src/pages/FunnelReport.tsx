@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { api } from '../auth/apiClient'
 import { money } from './shoppingApi'
 import { Feedback } from '../components/ui/Feedback'
@@ -40,21 +40,24 @@ export default function FunnelReport() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    let active = true
+  const refreshReport = useCallback(async () => {
     setLoading(true)
     setError('')
-    api.get<FunnelReportData>('/api/manage/funnel', {
-      params: { startDate, endDate, deviceType },
-    }).then(response => {
-      if (active) setReport(response.data)
-    }).catch(() => {
-      if (active) setError('Checkout funnel data could not be loaded.')
-    }).finally(() => {
-      if (active) setLoading(false)
-    })
-    return () => { active = false }
+    try {
+      const response = await api.get<FunnelReportData>('/api/manage/funnel', {
+        params: { startDate, endDate, deviceType },
+      })
+      setReport(response.data)
+    } catch {
+      setError('Checkout funnel data could not be loaded.')
+    } finally {
+      setLoading(false)
+    }
   }, [startDate, endDate, deviceType])
+
+  useEffect(() => {
+    void refreshReport()
+  }, [refreshReport])
 
   const productViews = report?.stages[0]?.sessions ?? 0
   const purchases = report?.stages[4]?.sessions ?? 0
@@ -65,7 +68,6 @@ export default function FunnelReport() {
   return <section className="dashboard-panel funnel-panel" aria-labelledby="funnel-title">
     <div className="panel-heading funnel-heading">
       <div><p className="panel-kicker">PURCHASE JOURNEY</p><h2 id="funnel-title">Checkout funnel</h2>
-        <p className="panel-subtitle">Distinct sessions that reached each stage in order.</p>
       </div>
       <div className="funnel-filters">
         <label>From<input type="date" value={startDate} max={endDate} onChange={event => setStartDate(event.target.value)} /></label>
@@ -73,6 +75,9 @@ export default function FunnelReport() {
         <label>Device<select value={deviceType} onChange={event => setDeviceType(event.target.value)}>
           <option value="all">All devices</option><option value="mobile">Mobile</option><option value="tablet">Tablet</option><option value="desktop">Desktop</option>
         </select></label>
+        <button type="button" className="workspace-quiet-button" disabled={loading} onClick={() => void refreshReport()}>
+          {loading ? 'Refreshing…' : 'Refresh'}
+        </button>
       </div>
     </div>
 
@@ -100,7 +105,7 @@ export default function FunnelReport() {
             </li>)}
           </ol>
           <p className="funnel-data-note">
-            Session counts use anonymous browser session IDs, not customer accounts or event totals. Revenue and order count use backend-confirmed, non-cancelled orders; the purchase-session figure only includes tracked sessions. No customer-level activity or personal data is shown.
+            Session counts use anonymous browser session IDs, not customer accounts or event totals. Revenue and order count use backend-confirmed, non-cancelled orders; the purchase-session figure only includes tracked sessions. Older orders appear in order totals but cannot be backfilled into the funnel because their browser events were not recorded. No customer-level activity or personal data is shown.
           </p>
         </>}
   </section>

@@ -161,12 +161,13 @@ data endpoint. The report counts distinct sessions progressing through stages
 in order, while revenue and order count come from server-confirmed,
 non-cancelled order records.
 
-In Vite development mode, events are logged to the browser console and are not
-sent to the API. Set `VITE_ANALYTICS_DEBUG=true` to enable that local-only mode
-in another environment; leave it unset in production. No vendor account or
-client-side analytics SDK is required. Event rows currently have no automatic
-retention/cleanup policy, so database operators should account for continued
-growth.
+The storefront sends events to the configured API in development and
+production. In development, events are also logged to the browser console.
+Set `VITE_ANALYTICS_DEBUG=true` to switch to console-only mode without sending
+events; leave it unset when you want local testing data or production
+analytics. No vendor account or client-side analytics SDK is required. Event
+rows currently have no automatic retention/cleanup policy, so database
+operators should account for continued growth.
 
 Run the backend tests with:
 

@@ -72,10 +72,12 @@ function sendEvent(
     variantId: data.variantId ?? null,
   }
 
-  if (import.meta.env.DEV || import.meta.env.VITE_ANALYTICS_DEBUG === 'true') {
+  if (import.meta.env.VITE_ANALYTICS_DEBUG === 'true') {
     console.debug('[Z SQUARE analytics]', eventName, event)
     return
   }
+
+  if (import.meta.env.DEV) console.debug('[Z SQUARE analytics] sending', eventName, event)
 
   void fetch(`${apiBase}/api/analytics/events`, {
     method: 'POST',
