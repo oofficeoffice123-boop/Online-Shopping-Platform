@@ -5,6 +5,8 @@
 .browse-hero .eyebrow, .list-hero .eyebrow { margin: 0 0 17px; }
 .browse-hero h1, .list-hero h1 { font-size: clamp(48px, 7vw, 78px); }
 .browse-hero-copy > p:not(.eyebrow) { color: #766c63; margin: 21px 0 25px; }
+.browse-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.browse-hero-stylist { color: #315b48; font-size: 11px; text-decoration: none; }
 .browse-cta { display: inline-flex; align-items: center; justify-content: center; gap: 22px; border: 0; padding: 14px 20px; background: #302a25; color: white; text-decoration: none; font-size: 12px; cursor: pointer; }
 .browse-cta:hover { background: #76543e; }
 .browse-section { padding: 62px 0 4px; }

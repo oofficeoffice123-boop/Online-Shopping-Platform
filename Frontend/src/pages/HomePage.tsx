@@ -28,7 +28,7 @@ export default function HomePage() {
       <p className="eyebrow">Z SQUARE · SUMMER COLLECTION</p>
         <h1>Elevate Your<br /><em>everyday</em></h1>
         <p>Colorfully crafted. Effortlessly worn.</p>
-        <Link className="browse-cta" to="/products">Explore the collection <span>↗</span></Link>
+        <div className="browse-hero-actions"><Link className="browse-cta" to="/products">Explore the collection <span>↗</span></Link><Link className="browse-hero-stylist" to="/stylist">Get an AI-styled look</Link></div>
       </div>
     </section>
 

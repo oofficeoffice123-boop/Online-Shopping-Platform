@@ -38,6 +38,8 @@ public sealed record ProductCardDto(
     public decimal? OriginalPrice { get; init; }
     public decimal? DiscountPercent { get; init; }
     public IReadOnlyList<string> AvailableColors { get; init; } = [];
+    public IReadOnlyList<string> AvailableSizes { get; init; } = [];
+    public IReadOnlyList<ProductRecommendationVariantDto> AvailableVariants { get; init; } = [];
     public bool InStock { get; init; }
     public bool LowStock { get; init; }
     public decimal? AverageRating { get; init; }
@@ -101,7 +103,12 @@ public sealed record ProductRecommendationDto(
     decimal Price,
     string? ImageUrl,
     IReadOnlyList<string> AvailableColors,
-    bool InStock);
+    bool InStock)
+{
+    public IReadOnlyList<ProductRecommendationVariantDto> AvailableVariants { get; init; } = [];
+}
+
+public sealed record ProductRecommendationVariantDto(string Size, string Color, decimal Price);
 
 public sealed record SmartSearchResponseDto(
     PagedProductListDto Products,

@@ -21,7 +21,12 @@ public sealed record ChatProductDto(
     bool InStock,
     decimal? AverageRating,
     int ReviewCount,
-    string? PrimaryImageUrl);
+    string? PrimaryImageUrl)
+{
+    public IReadOnlyList<ChatProductVariantDto> AvailableVariants { get; init; } = [];
+}
+
+public sealed record ChatProductVariantDto(string Size, string Color, decimal Price);
 
 public sealed record ChatResponseDto(string Reply, IReadOnlyList<ChatProductDto> Sources);
 

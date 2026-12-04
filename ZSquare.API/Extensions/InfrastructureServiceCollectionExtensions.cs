@@ -31,7 +31,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         services.AddScoped<DevelopmentUserSeeder>();
         services.AddHostedService<RefreshTokenCleanupService>();
-        services.AddHttpClient<CohereChatClient>(client => client.Timeout = TimeSpan.FromSeconds(20));
+        services.AddHttpClient<CohereChatClient>(client => client.Timeout = TimeSpan.FromSeconds(45));
         services.AddHttpClient<CohereEmbeddingClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddSingleton<ProductEmbeddingIndex>();
         services.AddScoped<IProductFilterInterpreter, AiProductFilterInterpreter>();

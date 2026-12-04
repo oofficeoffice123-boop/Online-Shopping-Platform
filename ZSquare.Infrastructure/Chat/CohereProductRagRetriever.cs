@@ -103,7 +103,13 @@ public sealed class CohereProductRagRetriever(
                 inStockVariants.Length > 0,
                 product.AverageRating,
                 product.ReviewCount,
-                primaryImage?.Url));
+                primaryImage?.Url)
+            {
+                AvailableVariants = inStockVariants.Select(variant => new ChatProductVariantDto(
+                    variant.Size,
+                    variant.Color,
+                    DiscountedPrice(variant.Price, variant.DiscountPercent))).ToArray()
+            });
         }
 
         return results;
@@ -186,6 +192,11 @@ public sealed class CohereProductRagRetriever(
 
     private static string NormalizePhrase(string value) =>
         Regex.Replace(value.ToLowerInvariant(), @"[^\p{L}\p{N}]+", " ").Trim();
+
+    private static decimal DiscountedPrice(decimal price, decimal? discountPercent) =>
+        discountPercent is > 0
+            ? decimal.Round(price * (100 - discountPercent.Value) / 100, 2, MidpointRounding.AwayFromZero)
+            : price;
 
     private sealed record ProductVariantSearchData(int ProductId, string Color, string Size);
 

@@ -12,7 +12,10 @@ export type ProductCard = {
   discountPercent?: number | null
   primaryImageUrl: string | null
   secondaryImageUrl: string | null
+  description?: string | null
   availableColors: string[]
+  availableSizes: string[]
+  availableVariants: { size: string; color: string; price: number }[]
   inStock: boolean
   lowStock: boolean
   averageRating: number | null
@@ -26,6 +29,7 @@ export type ProductRecommendation = {
   price: number
   imageUrl: string | null
   availableColors: string[]
+  availableVariants: { size: string; color: string; price: number }[]
   inStock: boolean
 }
 

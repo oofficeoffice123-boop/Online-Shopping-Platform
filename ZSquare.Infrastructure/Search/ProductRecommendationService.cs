@@ -60,6 +60,10 @@ public sealed class ProductRecommendationService(AppDbContext db) : IProductReco
                 variant.IsActive && !variant.IsDeleted && variant.StockQty > 0 &&
                 variant.Color.IsActive && !variant.Color.IsDeleted))
                 .ThenInclude(variant => variant.Color)
+            .Include(product => product.Variants.Where(variant =>
+                variant.IsActive && !variant.IsDeleted && variant.StockQty > 0 &&
+                variant.Color.IsActive && !variant.Color.IsDeleted))
+                .ThenInclude(variant => variant.Size)
             .ToListAsync(cancellationToken);
 
         return candidates
@@ -93,7 +97,16 @@ public sealed class ProductRecommendationService(AppDbContext db) : IProductReco
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(color => color)
                     .ToArray(),
-                true))
+                true)
+            {
+                AvailableVariants = item.Product.Variants
+                    .Where(variant => variant.StockQty > 0 && HasActiveColor(variant))
+                    .Select(variant => new ProductRecommendationVariantDto(
+                        variant.Size.Label,
+                        variant.Color.Name,
+                        DiscountedPrice(variant.PriceOverride ?? item.Product.BasePrice, variant.DiscountPercent)))
+                    .ToArray()
+            })
             .ToArray();
     }
 

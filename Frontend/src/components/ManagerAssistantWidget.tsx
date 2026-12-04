@@ -308,7 +308,7 @@ export default function ManagerAssistantWidget() {
         aria-label={isOpen ? 'Close manager assistant' : 'Open manager assistant'}
         onClick={() => setIsOpen(open => !open)}
       >
-        {isOpen ? 'Close' : <><span aria-hidden="true">✦</span> Manager assistant</>}
+        {isOpen ? 'Close' : <><span aria-hidden="true"></span> Manager assistant</>}
       </button>
     </div>
   )

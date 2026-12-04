@@ -68,6 +68,8 @@ public sealed class ProductSearchService(AppDbContext db, IMemoryCache cache) : 
 
         var totalCount = await query.CountAsync(cancellationToken);
         var minimumVariantPrices = db.ProductVariants.AsNoTracking()
+            .Where(variant => variant.IsActive && !variant.IsDeleted &&
+                variant.Color.IsActive && !variant.Color.IsDeleted)
             .Select(variant => new
             {
                 variant.ProductId,
@@ -116,7 +118,10 @@ public sealed class ProductSearchService(AppDbContext db, IMemoryCache cache) : 
                 .ToListAsync(cancellationToken);
         var variantRows = productIds.Length == 0
             ? []
-            : await db.ProductVariants.AsNoTracking().Where(variant => productIds.Contains(variant.ProductId))
+            : await db.ProductVariants.AsNoTracking()
+                .Where(variant => productIds.Contains(variant.ProductId) &&
+                    variant.IsActive && !variant.IsDeleted &&
+                    variant.Color.IsActive && !variant.Color.IsDeleted)
                 .Select(variant => new ProductVariantRow(
                     variant.ProductId, variant.Color.Name, variant.Size.Label,
                     variant.PriceOverride ?? variant.Product.BasePrice, variant.DiscountPercent, variant.StockQty))
@@ -142,6 +147,14 @@ public sealed class ProductSearchService(AppDbContext db, IMemoryCache cache) : 
                 DiscountPercent = priceVariant?.DiscountPercent > 0 ? priceVariant.DiscountPercent : null,
                 AvailableColors = productVariants.Where(variant => variant.StockQty > 0).Select(variant => variant.Color)
                     .Distinct().OrderBy(color => color).ToArray(),
+                AvailableSizes = productVariants.Where(variant => variant.StockQty > 0).Select(variant => variant.Size)
+                    .Distinct().OrderBy(size => size).ToArray(),
+                AvailableVariants = productVariants.Where(variant => variant.StockQty > 0)
+                    .Select(variant => new ProductRecommendationVariantDto(
+                        variant.Size,
+                        variant.Color,
+                        DiscountedPrice(variant.Price, variant.DiscountPercent)))
+                    .ToArray(),
                 InStock = productVariants.Any(variant => variant.StockQty > 0),
                 LowStock = productVariants.Any(variant => variant.StockQty > 0 && variant.StockQty <= 5),
                 AverageRating = product.AverageRating is null ? null : decimal.Round(product.AverageRating.Value, 1),

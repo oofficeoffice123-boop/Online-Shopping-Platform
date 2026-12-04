@@ -8,6 +8,7 @@ API projects, with SQL Server persistence through Entity Framework Core.
 
 - Product browsing, search, filtering, and product reviews.
 - Live-catalog "Complete the look" recommendations on product and cart pages.
+- Occasion-based AI stylist with live, size/color-aware outfit pairings and a total budget cap.
 - Cohere-powered RAG shopping assistant grounded in the live product catalog.
 - Customer registration and login, cart, saved addresses, checkout, order
   history, and manager-reviewed cancellation requests with customer-visible updates.
@@ -80,8 +81,9 @@ dotnet user-secrets set --project ZSquare.API/ZSquare.API.csproj "Ai:ApiKey" "yo
 
 For other environments, set `Ai__ApiKey`. Override the models with
 `Ai__Model` and `Ai__EmbeddingModel`. The key stays on the server and is never
-sent to the frontend. Chat requests are limited to 12 per minute per IP. Do not
-commit API keys or place them in `appsettings.json`.
+sent to the frontend. Chat requests are limited to 12 per minute per IP, with
+a 45-second Cohere chat timeout. Do not commit API keys or place them in
+`appsettings.json`.
 
 The Manager/Admin chat widget is a separate, staff-only assistant backed by
 the application database; it does not send inventory, order, or sales data to
@@ -121,6 +123,15 @@ price. Its request accepts `productIds`, optional `excludedProductIds`, and a
 `limit` from 1 to 12. The product detail and shopping bag pages render optional
 image, price, color, stock, and product-link cards; recommendations never add
 items to the bag automatically.
+
+The public `/stylist` page lets shoppers choose an occasion, optional style
+notes, a total PKR budget, preferred color, and size. Cohere smart search
+interprets the occasion and style notes; occasion-specific catalog scoring then
+selects up to two different main pieces and pairs them with live recommendations.
+The stylist uses active, in-stock variants and their exact prices to enforce
+the total budget. Every piece links to its product page, and nothing is added
+to the bag automatically. This feature uses existing search and
+recommendation APIs and requires no database migration.
 
 Signed-in customers can ask about one of their own orders with
 `GET /api/orders/{id}/support` and `POST /api/orders/{id}/support` using

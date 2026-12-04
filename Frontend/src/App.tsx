@@ -7,6 +7,7 @@ import ManagePage from './pages/ManagePage'
 import HomePage from './pages/HomePage'
 import ProductDetailsPage from './pages/ProductDetailsPage'
 import ProductListPage from './pages/ProductListPage'
+import StylistPage from './pages/StylistPage'
 import RegisterPage from './pages/RegisterPage'
 import CartPage from './pages/CartPage'
 import CheckoutPage from './pages/CheckoutPage'
@@ -203,7 +204,7 @@ export default function App() {
             {allowedPages.filter(page => ['/admin/users', '/admin/audit-logs'].includes(page.route)).map(page => <Link key={page.pageId} className={location.pathname === page.route ? 'active' : ''} to={page.route}>{page.route === '/admin/users' ? 'User management' : 'Audit log'}</Link>)}
           </div></details>}
           <Link to="/">View storefront</Link>
-        </> : <><Link className={location.pathname === '/' ? 'active' : ''} to="/">Home</Link><Link className={location.pathname.startsWith('/products') ? 'active' : ''} to="/products">Shop</Link>
+        </> : <><Link className={location.pathname === '/' ? 'active' : ''} to="/">Home</Link><Link className={location.pathname.startsWith('/products') ? 'active' : ''} to="/products">Shop</Link><Link className={location.pathname === '/stylist' ? 'active' : ''} to="/stylist">AI Stylist</Link>
         </>}
       </nav>
       <div className="auth-account">
@@ -233,6 +234,7 @@ export default function App() {
     <Fragment key={user ? `${user.userId}:${user.role}` : 'anonymous'}><Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/products" element={<ProductListPage />} />
+      <Route path="/stylist" element={<StylistPage />} />
       <Route path="/products/:id" element={<ProductDetailsPage />} />
       <Route path="/cart" element={<ProtectedRoute allowedPages={allowedPages} pagesLoading={pagesLoading} pagesError={pagesError}><CartPage /></ProtectedRoute>} />
       <Route path="/checkout" element={<ProtectedRoute allowedPages={allowedPages} pagesLoading={pagesLoading} pagesError={pagesError}><CheckoutPage /></ProtectedRoute>} />
