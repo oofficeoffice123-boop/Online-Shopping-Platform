@@ -218,6 +218,13 @@ public sealed class ManageController(AppDbContext db, IWebHostEnvironment env, I
         var rangeStart = start.ToDateTime(TimeOnly.MinValue);
         var rangeEnd = end.AddDays(1).ToDateTime(TimeOnly.MinValue);
         var orderedStages = new[] { "view_item", "add_to_cart", "view_cart", "begin_checkout", "purchase" };
+        var eventCounts = await db.AnalyticsEvents.AsNoTracking()
+            .Where(item => item.OccurredAt >= rangeStart && item.OccurredAt < rangeEnd &&
+                orderedStages.Contains(item.EventName) &&
+                (selectedDevice == null || item.DeviceType == selectedDevice))
+            .GroupBy(item => item.EventName)
+            .Select(group => new { EventName = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(item => item.EventName, item => item.Count, ct);
         var stageEvents = db.AnalyticsEvents.AsNoTracking()
             .Where(item => item.OccurredAt >= rangeStart && item.OccurredAt < rangeEnd &&
                 item.SessionId.HasValue &&
@@ -270,7 +277,10 @@ public sealed class ManageController(AppDbContext db, IWebHostEnvironment env, I
                 sessionCounts[index],
                 index == 0 || previous == 0 ? null : decimal.Round(sessionCounts[index] * 100m / previous, 1),
                 dropOff,
-                index == 0 || previous == 0 ? null : decimal.Round(dropOff * 100m / previous, 1));
+                index == 0 || previous == 0 ? null : decimal.Round(dropOff * 100m / previous, 1))
+            {
+                Events = eventCounts.GetValueOrDefault(eventName)
+            };
         }).ToArray();
 
         var orders = db.Orders.AsNoTracking()

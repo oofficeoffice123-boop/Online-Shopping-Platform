@@ -29,7 +29,10 @@ public sealed record FunnelStage(
     int Sessions,
     decimal? ConversionRate,
     int DropOffCount,
-    decimal? DropOffRate);
+    decimal? DropOffRate)
+{
+    public int Events { get; init; }
+}
 
 public sealed record FunnelReport(
     DateOnly StartDate,

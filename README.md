@@ -168,9 +168,11 @@ revenue and order count, matching existing sales reports.
 Apply the `CheckoutFunnelAnalytics` migration with the database update command
 above before deploying the new API. Managers and administrators see the report
 on the existing staff dashboard; the existing `StaffOnly` policy protects its
-data endpoint. The report counts distinct sessions progressing through stages
-in order, while revenue and order count come from server-confirmed,
-non-cancelled order records.
+data endpoint. Each stage shows both distinct sessions progressing through
+stages in order and the total recorded events, so repeat product views in one
+session are visible. The dashboard refreshes automatically every 30 seconds.
+Revenue and order count come from server-confirmed, non-cancelled order
+records.
 
 The storefront sends events to the configured API in development and
 production. In development, events are also logged to the browser console.

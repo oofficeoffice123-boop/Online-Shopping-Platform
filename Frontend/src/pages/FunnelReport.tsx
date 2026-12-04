@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../auth/apiClient'
 import { money } from './shoppingApi'
 import { Feedback } from '../components/ui/Feedback'
@@ -7,6 +7,7 @@ type FunnelStage = {
   eventName: string
   label: string
   sessions: number
+  events: number
   conversionRate: number | null
   dropOffCount: number
   dropOffRate: number | null
@@ -39,24 +40,39 @@ export default function FunnelReport() {
   const [report, setReport] = useState<FunnelReportData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
+  const requestInFlight = useRef(false)
 
-  const refreshReport = useCallback(async () => {
-    setLoading(true)
+  const refreshReport = useCallback(async (showLoading = true) => {
+    if (requestInFlight.current) return
+    requestInFlight.current = true
+    if (showLoading) setLoading(true)
     setError('')
     try {
       const response = await api.get<FunnelReportData>('/api/manage/funnel', {
         params: { startDate, endDate, deviceType },
       })
       setReport(response.data)
+      setLastUpdated(new Date())
     } catch {
       setError('Checkout funnel data could not be loaded.')
     } finally {
-      setLoading(false)
+      requestInFlight.current = false
+      if (showLoading) setLoading(false)
     }
   }, [startDate, endDate, deviceType])
 
   useEffect(() => {
     void refreshReport()
+    const intervalId = window.setInterval(() => void refreshReport(false), 30_000)
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') void refreshReport(false)
+    }
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+    return () => {
+      window.clearInterval(intervalId)
+      document.removeEventListener('visibilitychange', refreshWhenVisible)
+    }
   }, [refreshReport])
 
   const productViews = report?.stages[0]?.sessions ?? 0
@@ -75,6 +91,7 @@ export default function FunnelReport() {
         <label>Device<select value={deviceType} onChange={event => setDeviceType(event.target.value)}>
           <option value="all">All devices</option><option value="mobile">Mobile</option><option value="tablet">Tablet</option><option value="desktop">Desktop</option>
         </select></label>
+        {lastUpdated && <span className="funnel-updated" aria-live="polite">Updated {lastUpdated.toLocaleTimeString()}</span>}
         <button type="button" className="workspace-quiet-button" disabled={loading} onClick={() => void refreshReport()}>
           {loading ? 'Refreshing…' : 'Refresh'}
         </button>
@@ -100,12 +117,13 @@ export default function FunnelReport() {
               <div className="funnel-stage-track"><span style={{ width: `${stage.sessions / maxSessions * 100}%` }} /></div>
               <div className="funnel-stage-stats">
                 <span>{index === 0 ? 'Entry stage' : `${percent(stage.conversionRate)} conversion from previous stage`}</span>
+                <span>{stage.events.toLocaleString()} tracked {stage.events === 1 ? 'event' : 'events'}</span>
                 {index > 0 && <span>{stage.dropOffCount.toLocaleString()} dropped · {percent(stage.dropOffRate)}</span>}
               </div>
             </li>)}
           </ol>
           <p className="funnel-data-note">
-            Session counts use anonymous browser session IDs, not customer accounts or event totals. Revenue and order count use backend-confirmed, non-cancelled orders; the purchase-session figure only includes tracked sessions. Older orders appear in order totals but cannot be backfilled into the funnel because their browser events were not recorded. No customer-level activity or personal data is shown.
+            Session counts are distinct anonymous browser sessions, so several product views by one shopper count as one session; tracked event totals show each recorded action. Data refreshes automatically every 30 seconds. Revenue and order count use backend-confirmed, non-cancelled orders; older orders cannot be backfilled into the funnel because their browser events were not recorded. No customer-level activity or personal data is shown.
           </p>
         </>}
   </section>
